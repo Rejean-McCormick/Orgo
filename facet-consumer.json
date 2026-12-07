@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "profile": "orgo",
+  "authority": "Rejean-McCormick/kOA-UI_Design-Definition",
+  "selectedDesign": "Facet",
+  "selectedVisualVersion": "0.8.0",
+  "designPackage": "0.9.1",
+  "designRevision": null,
+  "activation": "staging-only",
+  "publication": {
+    "mode": "pending-visibility-and-pages-review",
+    "enabled": false
+  },
+  "notes": "No local palette or frontend dependency. Resolve the profile, family and appearance centrally; pin the actual published immutable revision before activation."
+}

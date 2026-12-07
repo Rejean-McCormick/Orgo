@@ -86,3 +86,8 @@ Configuration progressive, jamais activée implicitement : [docs/Technical-Refer
 
 Voir [le contrôle de compatibilité et les limites de qualification](docs/Integration-Verification-2026-10-27.md). Les versions et statuts externes doivent être vérifiés avant tout déploiement.
 
+<!-- koa-facet-consumer:begin -->
+## Shared visual identity
+
+[Facet integration profile](docs/facet-integration.md) · [Central Facet Design Definition](https://github.com/Rejean-McCormick/kOA-UI_Design-Definition). Documentation Pages is pending approval and deployment; the existing application is unchanged.
+<!-- koa-facet-consumer:end -->
