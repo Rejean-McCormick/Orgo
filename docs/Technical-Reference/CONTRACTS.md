@@ -324,3 +324,7 @@ A snapshot/export used to request a knowledge build is immutable for that reques
 ## Kristal v6 actionability contract
 
 `actionability` is imported as knowledge/policy metadata. It is not an Orgo command. `automatic` may be mapped by an explicit Orgo workflow to deterministic actions; `human_review` / `human_decision` must remain human gates. All resulting mutations still pass normal Orgo authorization and owner services.
+
+## ESCO work annotations
+
+The additive [ESCO work references contract](ESCO_WORK_REFERENCES.md) separates task metadata and occupational role references from routing labels, competency claims and evidence qualification. It does not change the lifecycle contract.

@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { Prisma, Task, Case } from '@prisma/client';
 import { z } from 'zod';
 import { Database, json, lock, recordEvent, Tx } from '../../platform/database';
+import { normalizeTaskMetadata } from '../../platform/esco-references';
 import {
   DomainError,
   ExecutionContext,
@@ -289,6 +290,7 @@ export class WorkService {
       input.reactivity_seconds ??
       (defaults.success ? defaults.data.default_seconds : undefined);
     const { reactivity_seconds, metadata, ...fields } = input;
+    const normalizedMetadata = normalizeTaskMetadata(metadata);
     const row = await tx.task.create({
       data: {
         ...fields,
@@ -303,11 +305,14 @@ export class WorkService {
         reactivity_deadline_at: seconds
           ? new Date(Date.now() + seconds * 1000)
           : null,
-        metadata: cleanMetadata(metadata),
+        metadata: cleanMetadata(normalizedMetadata),
       },
     });
     await this.event(tx, ctx, row, 'created', 'TaskCreated', {
       status: row.status,
+      ...(Object.prototype.hasOwnProperty.call(normalizedMetadata, 'semantic_refs')
+        ? { semantic_refs: normalizedMetadata.semantic_refs, revision: row.revision }
+        : {}),
     });
     if (row.owner_user_id || row.owner_role_id)
       await this.assignmentHistory(tx, row, 'Initial assignment');
@@ -473,14 +478,15 @@ export class WorkService {
         'Closed work cannot be edited',
         409,
       );
+    const normalizedMetadata = data.metadata ? normalizeTaskMetadata(data.metadata) : undefined;
     const result = await tx.task.updateMany({
       where: { id, organization_id: ctx.organizationId, revision },
       data: {
         ...data,
-        metadata: data.metadata
+        metadata: normalizedMetadata
           ? cleanMetadata({
               ...(row.metadata as Record<string, unknown>),
-              ...data.metadata,
+              ...normalizedMetadata,
             })
           : undefined,
         revision: { increment: 1 },
@@ -493,7 +499,12 @@ export class WorkService {
         409,
       );
     const updated = await this.getTask(ctx, id, tx);
-    await this.event(tx, ctx, updated, 'metadata_updated', 'TaskUpdated', data);
+    await this.event(tx, ctx, updated, 'metadata_updated', 'TaskUpdated', {
+      ...data,
+      ...(normalizedMetadata ? { metadata: normalizedMetadata } : {}),
+      ...(normalizedMetadata && Object.prototype.hasOwnProperty.call(normalizedMetadata, 'semantic_refs')
+        ? { revision: updated.revision } : {}),
+    });
     return updated;
   }
   async comment(

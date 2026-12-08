@@ -1,6 +1,8 @@
 import { Inject } from '@nestjs/common';
-import { Body, Controller, Get, Param, Post, Put } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Put } from '@nestjs/common';
 import { z } from 'zod';
+import { Prisma } from '@prisma/client';
+import { roleSemanticRefs, roleSemanticPatch } from '../../../platform/esco-references';
 import {
   Commands,
   Database,
@@ -142,6 +144,7 @@ export class AdminController {
         .object({
           code: text,
           display_name: text,
+          semantic_refs: roleSemanticRefs.optional(),
           permissions: z
             .array(z.string().regex(/^(\*|[a-z]+:[a-z]+)$/))
             .max(100),
@@ -157,6 +160,7 @@ export class AdminController {
           display_name: input.display_name,
           description: '',
           is_system_role: false,
+          ...(input.semantic_refs ? { semantic_refs: json(input.semantic_refs) } : {}),
         },
       });
       for (const code of new Set(input.permissions)) {
@@ -176,6 +180,38 @@ export class AdminController {
       }
       await recordEvent(tx, ctx, 'role', role.id, 'RoleCreated', {
         permissions: input.permissions,
+        ...(input.semantic_refs ? { semantic_refs: input.semantic_refs, semantic_revision: role.semantic_revision } : {}),
+      });
+      return role;
+    });
+  }
+  @Patch('roles/:id/semantic-refs') roleSemantics(
+    @Ctx() ctx: ExecutionContext,
+    @Param('id') raw: string,
+    @Body() body: unknown,
+  ) {
+    requirePermission(ctx, 'identity:manage');
+    const id = parse(uuid, raw);
+    const input = parse(roleSemanticPatch, body);
+    return this.commands.run(ctx, `role.semantic-refs:${id}`, input, async (tx) => {
+      const where = { id, organization_id: ctx.organizationId, is_system_role: false };
+      const before = await tx.role.findFirst({ where });
+      if (!before) throw new DomainError('NOT_FOUND', 'Organization role not found', 404);
+      if (before.semantic_revision !== input.semantic_revision)
+        throw new DomainError('REVISION_CONFLICT', 'Role semantics changed; reload before retrying', 409);
+      const updated = await tx.role.updateMany({
+        where: { ...where, semantic_revision: input.semantic_revision },
+        data: {
+          semantic_refs: input.semantic_refs === null ? Prisma.DbNull : json(input.semantic_refs),
+          semantic_revision: { increment: 1 },
+        },
+      });
+      if (!updated.count) throw new DomainError('REVISION_CONFLICT', 'Role semantics changed; reload before retrying', 409);
+      const role = await tx.role.findFirstOrThrow({ where });
+      await recordEvent(tx, ctx, 'role', id, 'RoleSemanticRefsChanged', {
+        previous: before.semantic_refs,
+        semantic_refs: role.semantic_refs,
+        semantic_revision: role.semantic_revision,
       });
       return role;
     });

@@ -184,3 +184,7 @@ The boundary should carry only what is needed:
 - result/error/receipt;
 - provenance/audit references.
 
+
+## ESCO reference annotations
+
+Work owns task annotation mutations; organization role administration owns role annotations. ESCO is external reference authority, Konnaxion owns catalogue resolution and expertise policy, Kristal owns experience assertions. No task or role annotation proves competence. See [ESCO work references](ESCO_WORK_REFERENCES.md).

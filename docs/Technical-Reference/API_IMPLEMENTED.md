@@ -13,6 +13,7 @@ Health, login/recovery/reset and OIDC initiation/completion are explicitly publi
 | POST | `/api/v3/users` | `admin.controller.ts` |
 | GET | `/api/v3/roles` | `admin.controller.ts` |
 | POST | `/api/v3/roles` | `admin.controller.ts` |
+| PATCH | `/api/v3/roles/:id/semantic-refs` | `admin.controller.ts` (new, runtime qualification pending) |
 | PUT | `/api/v3/users/:id/roles` | `admin.controller.ts` |
 | GET | `/api/v3/config/profile` | `admin.controller.ts` |
 | PUT | `/api/v3/config/profile` | `admin.controller.ts` |
@@ -131,3 +132,5 @@ Total: **116 routes** (controller decorators observed in the 2026-11-23 snapshot
 - `POST /api/v3/ik/interactions` — authenticated machine boundary for `governance.decision.execute/1.0.0` and `kristal.artifact.ready/2.0.0`. Konnaxion decisions resolve the configured active workflow; Da’at artifact-ready events persist a Kristal artifact Signal and optionally queue the configured Kristal artifact workflow.
 
 This endpoint is implemented in the main Orgo product, not `Orgo_Worlds`. End-to-end Konnaxion↔Orgo qualification remains pending.
+
+ESCO annotations for roles and tasks: see [ESCO work references](ESCO_WORK_REFERENCES.md) for payload, revision and authorization semantics.

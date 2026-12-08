@@ -57,3 +57,5 @@ Use the narrowest evidence that can falsify the change, then broaden when needed
 - Broad local acceptance: `npm run validate:local`.
 
 Never convert a previous PASS, configured tool, route scan, static test count or documentation claim into a statement that the current tree passes.
+
+For ESCO occupation and task annotations, start with [ESCO work references](../Technical-Reference/ESCO_WORK_REFERENCES.md). Verify Work/role mutation authority, source identity, and the qualification status before treating annotations as available.

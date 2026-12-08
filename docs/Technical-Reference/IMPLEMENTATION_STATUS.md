@@ -101,3 +101,7 @@ Implemented in the main Orgo product: authenticated `POST /api/v3/ik/interaction
 Implemented in the main Orgo product: a `kristal` integration operation with `build` freezes the selected Case/Task into a content-digested ArtifactRef, persists it inside the IntegrationOperation, and delivers `kristal.build.request/2.0.0` to Da’at through the IK bridge after commit. `revise` uses `kristal.revision.request/2.0.0`. `kristal.artifact.ready/2.0.0` is admitted inbound and persisted as an Orgo Signal.
 
 The implementation preserves returned `actionability` metadata but does not execute it directly. Orgo workflow/RBAC remains the execution authority.
+
+## 2026-12-07 — ESCO role/task annotation (prepared, qualification pending)
+
+The additive implementation and forward migration are described in [ESCO work references](ESCO_WORK_REFERENCES.md). Architecture and syntax checks passed in the preparation environment. Dependency-backed TypeScript checks, Prisma generation, migrations, unit/integration runtime and real World qualification remain pending; dependencies were absent and npm registry DNS unavailable. No new external provider or certification is claimed.

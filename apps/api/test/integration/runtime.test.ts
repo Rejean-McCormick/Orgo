@@ -1151,6 +1151,10 @@ test('scoped roles read and mutate only their explicit Work perimeter', async ()
     ).status,
     200,
   );
+  const semanticPatch = { revision: 1, metadata: { semantic_refs: escoTask } };
+  assert.equal((await api(`tasks/${inside.data.task_id}`, 'PATCH', semanticPatch, randomUUID(), session.token)).status, 200);
+  assert.equal((await api(`tasks/${outside.task_id}`, 'PATCH', { ...semanticPatch, revision: 0 }, randomUUID(), session.token)).status, 404);
+  assert.equal((await api(`roles/${role.id}/semantic-refs`, 'PATCH', { semantic_revision: 0, semantic_refs: escoRole }, randomUUID(), session.token)).status, 403);
   await api(`identity/scopes/${grant.data.id}`, 'DELETE');
   assert.equal(
     (
@@ -1234,4 +1238,72 @@ test('MIME envelope attachments remain accessible only through Signal authorizat
     ).status,
     404,
   );
+});
+
+// These real ESCO identifiers were verified in the 1.2.1 source export.
+const escoOccupation = 'http://data.europa.eu/esco/occupation/4910419f-b4af-4f59-b544-9dbebc8a74f0';
+const escoSkill = 'http://data.europa.eu/esco/skill/8efb6150-2c43-4109-b3cd-41c3451698ea';
+const escoKnowledge = 'http://data.europa.eu/esco/skill/97902800-f9e0-4a73-8826-6cc42f874a18';
+const escoRole = { esco_release: '1.2.1', occupation_refs: [escoOccupation], skill_refs: [], knowledge_refs: [] };
+const escoTask = { ...escoRole, skill_refs: [escoSkill], knowledge_refs: [escoKnowledge] };
+
+test('ESCO role annotations are scoped, revisioned, audited and replayable', async () => {
+  const created = await api('roles', 'POST', { code: `esco-${randomUUID()}`, display_name: 'Electrician', permissions: [], semantic_refs: escoRole });
+  assert.equal(created.status, 201, JSON.stringify(created));
+  const id = created.data.id;
+  assert.equal(created.data.semantic_revision, 0);
+  assert.deepEqual(created.data.semantic_refs, { ...escoRole, resolution_status: 'unverified' });
+  const route = `roles/${id}/semantic-refs`;
+  assert.equal((await api(route, 'PATCH', { semantic_revision: 0, semantic_refs: null }, randomUUID(), otherBearer)).status, 404);
+  assert.equal((await api(route, 'PATCH', { semantic_revision: 0, semantic_refs: escoTask })).status, 400);
+  const key = randomUUID();
+  const body = { semantic_revision: 0, semantic_refs: null };
+  const result = await api(route, 'PATCH', body, key);
+  assert.equal(result.status, 200, JSON.stringify(result));
+  assert.equal(result.data.semantic_revision, 1);
+  assert.equal(result.data.semantic_refs, null);
+  assert.deepEqual((await api(route, 'PATCH', body, key)).data, result.data);
+  assert.equal((await api(route, 'PATCH', { semantic_revision: 0, semantic_refs: escoRole })).status, 409);
+  assert.equal((await api(route, 'PATCH', { semantic_revision: 0, semantic_refs: escoRole }, key)).status, 409);
+  assert.equal(await db.workEvent.count({ where: { organization_id: tenant, aggregate_id: id, event_type: 'RoleSemanticRefsChanged' } }), 1);
+  const systemRole = await db.role.findFirstOrThrow({ where: { organization_id: tenant, is_system_role: true } });
+  assert.equal((await api(`roles/${systemRole.id}/semantic-refs`, 'PATCH', { semantic_revision: 0, semantic_refs: escoRole })).status, 404);
+});
+
+test('ESCO task metadata uses Work revision and ACL, with no mastery or routing effect', async () => {
+  assert.equal((await api('tasks', 'POST', taskInput({ metadata: { semantic_refs: { ...escoTask, resolution_status: 'verified' } } }))).status, 400);
+  const created = await api('tasks', 'POST', taskInput({ metadata: { site: 'A', semantic_refs: escoTask } }));
+  assert.equal(created.status, 201, JSON.stringify(created));
+  const id = created.data.task_id;
+  const route = `tasks/${id}`;
+  assert.equal(created.data.metadata.semantic_refs.resolution_status, 'unverified');
+  const key = randomUUID();
+  const body = { revision: 0, metadata: { semantic_refs: { ...escoTask, knowledge_refs: [] } } };
+  const patched = await api(route, 'PATCH', body, key);
+  assert.equal(patched.status, 200, JSON.stringify(patched));
+  assert.equal(patched.data.revision, 1);
+  assert.equal(patched.data.metadata.site, 'A');
+  assert.equal(patched.data.label, created.data.label);
+  assert.equal(patched.data.status, created.data.status);
+  assert.equal(patched.data.owner_user_id, created.data.owner_user_id);
+  assert.deepEqual((await api(route, 'PATCH', body, key)).data, patched.data);
+  assert.equal((await api(route, 'PATCH', body)).status, 409);
+  assert.equal((await api(route, 'GET', undefined, randomUUID(), otherBearer)).status, 404);
+  assert.equal((await api(route, 'PATCH', { revision: 1, metadata: { semantic_refs: null } }, randomUUID(), otherBearer)).status, 404);
+  const detail = await api(route);
+  assert.equal(detail.status, 200);
+  assert.equal(detail.data.organization_id, tenant);
+  assert.equal(detail.data.timeline.filter((event: any) => event.event_type === 'TaskUpdated').length, 1);
+  const event = detail.data.timeline.find((event: any) => event.event_type === 'TaskUpdated');
+  assert.equal(event.payload.revision, 1);
+  assert.equal(event.payload.metadata.semantic_refs.resolution_status, 'unverified');
+  const cleared = await api(route, 'PATCH', { revision: 1, metadata: { semantic_refs: null } });
+  assert.equal(cleared.status, 200);
+  assert.equal(cleared.data.metadata.semantic_refs, null);
+  assert.equal(cleared.data.metadata.site, 'A');
+  const running = await api(`${route}/status`, 'PATCH', { revision: 2, status: 'IN_PROGRESS' });
+  assert.equal(running.status, 200);
+  const completed = await api(`${route}/status`, 'PATCH', { revision: 3, status: 'COMPLETED' });
+  assert.equal(completed.status, 200);
+  assert.equal(completed.data.metadata.semantic_refs, null);
 });
