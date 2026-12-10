@@ -1,6 +1,7 @@
 import { Inject } from '@nestjs/common';
 import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
 import { Database } from '../../../platform/database';
+import { failureFacts } from '../../../platform/failure-facts';
 import { Public } from './boundary';
 @Public()
 @Controller('health')
@@ -13,7 +14,10 @@ export class HealthController {
     try {
       await this.db.$queryRaw`SELECT 1`;
       return { status: 'ready' };
-    } catch {
+    } catch (error) {
+      if (process.env.ORGO_KOALI_FAILURE_DIAGNOSTICS === '1') {
+        console.error(JSON.stringify({ event: 'orgo.health.database_failed', ...failureFacts(error) }));
+      }
       throw new ServiceUnavailableException('Database unavailable');
     }
   }

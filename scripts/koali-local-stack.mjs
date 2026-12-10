@@ -22,6 +22,7 @@ const env = {
   ORGO_BIND_HOST: '127.0.0.1',
   ORGO_PUBLIC_URL: process.env.ORGO_PUBLIC_URL?.trim() || `http://127.0.0.1:${webPort}`,
   ORGO_LOCAL_AUTO_LOGIN: 'true',
+  ORGO_KOALI_FAILURE_DIAGNOSTICS: '1',
   ORGO_ORGANIZATION: process.env.ORGO_ORGANIZATION || 'orgo',
   ORGO_ADMIN_EMAIL: process.env.ORGO_ADMIN_EMAIL || 'admin@example.test',
   ORGO_ADMIN_PASSWORD: process.env.ORGO_ADMIN_PASSWORD || 'koali-local-dev-admin-password-01',

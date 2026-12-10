@@ -1,5 +1,6 @@
 import { ProcessManager } from './orgo/modules/orchestration/process-manager.service';
 import { Database } from './orgo/platform/database';
+import { failureFacts } from './orgo/platform/failure-facts';
 import { randomUUID } from 'node:crypto';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
@@ -28,6 +29,7 @@ async function main() {
     stop = true;
   });
   while (!stop) {
+    let stage = 'heartbeat';
     try {
       if (Date.now() - lastProcess >= 5000) {
         await db.workerHeartbeat.upsert({
@@ -39,8 +41,10 @@ async function main() {
           },
           update: { last_seen_at: new Date() },
         });
+        stage = 'processes';
         await processes.tick();
         if (Date.now() - lastCleanup > 3600000) {
+          stage = 'cleanup';
           const before = new Date(Date.now() - 86400000);
           await db.rateLimitBucket.deleteMany({
             where: { window_start: { lt: before } },
@@ -58,12 +62,16 @@ async function main() {
         lastProcess = Date.now();
       }
       if (Date.now() - lastEscalation >= 30000) {
+        stage = 'escalation';
         await escalation.tick();
         lastEscalation = Date.now();
       }
+      stage = 'outbox';
       if (!(await worker.tick())) await setTimeout(1000);
-    } catch {
-      console.error(JSON.stringify({ event: 'orgo.worker.tick_failed' }));
+    } catch (error) {
+      console.error(JSON.stringify({ event: 'orgo.worker.tick_failed',
+        ...(process.env.ORGO_KOALI_FAILURE_DIAGNOSTICS === '1' ? { stage, ...failureFacts(error) } : {}),
+      }));
       await setTimeout(2000);
     }
   }

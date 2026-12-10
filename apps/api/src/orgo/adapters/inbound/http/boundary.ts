@@ -17,6 +17,7 @@ import { Request, Response } from 'express';
 import { Observable, map } from 'rxjs';
 import { DomainError, ExecutionContext } from '../../../platform/contracts';
 import { IdentityService } from '../../../modules/identity/identity.service';
+import { failureFacts } from '../../../platform/failure-facts';
 
 export const Public = () => SetMetadata('orgo.public', true);
 export type ContextRequest = Request & { orgoContext?: ExecutionContext };
@@ -131,6 +132,7 @@ export class Errors implements ExceptionFilter {
           event: 'http.failure',
           correlation_id: req.orgoContext?.correlationId,
           code,
+          ...(process.env.ORGO_KOALI_FAILURE_DIAGNOSTICS === '1' ? failureFacts(error) : {}),
         }),
       );
     host
