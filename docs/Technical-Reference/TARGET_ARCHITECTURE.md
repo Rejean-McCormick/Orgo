@@ -409,6 +409,20 @@ The architectural direction distinguishes three planes:
 
 Only plane 1 may drive Orgo transactional mutations. Plane 2 may be referenced by `ArtifactRef`-style metadata. Plane 3 may be cached or rebuilt and must never become an independent write authority for Orgo.
 
+<!-- operations-documentary-20261211:begin -->
+### 10.2 Organisation-operations — proposed durable recovery target (2026-12-11)
+
+This is a documentary target for owner review, not a claim of implemented persistence or an adopted wire format. Preserve the three planes in 10.1. Orgo owns its transactional state and all export/import authorization. The proposed common Arketype usage profile `organisation-operations` describes independent Orgo and Konnaxion Kristals; it does not make their data stores or authority common.
+
+Distinguish an authorized, immutable semantic export (plane 2) from an operational recovery point. A recovery point must cover the declared owner scope, consistent operational state, schema and application versions, stable identities, relations, attachments and other required external state, integrity and provenance. The representation of a complete recovery payload within or by an exact private reference from a Kristal remains an open contract decision. No arbitrary SQL-as-assertion format, new storage authority or implicit Framework migration is adopted here.
+
+The target provides periodic recovery points and a point before controlled shutdown, not only shutdown-time export. The latest verified recovery point survives failure of a new attempt. A forced stop cannot guarantee the last uncheckpointed writes. RPO/RTO, physical storage, encryption/key handling, retention and consistency protocol must be defined by the owner and operator before implementation. The local volatile PGlite path is not promoted to durable storage by this design; PostgreSQL/Prisma remains the operational authority.
+
+Recovery is owner-authorized into an isolated compatible target. Preserve tenant boundaries, identities, revisions, workflow versions, timers, process state, audit history and durable outbox semantics. Workers and external dispatch remain disabled until validation, authorization and reconciliation of pending/uncertain effects. No automatic replay of already delivered actions. Provider idempotency remains required. Semantic exports and derived projections do not restore a database by themselves. Secrets, credentials and sensitive data need separate owner-approved policies; never export them into public knowledge or diagnostic ZIPs. Koali may consume a future owner lifecycle receipt but must not read or write Orgo tables.
+
+Implementation and native recovery validation are deferred until the owner approves the contract and the corresponding validation plan. See LOCAL_VALIDATION.md for the candidate acceptance gate.
+<!-- operations-documentary-20261211:end -->
+
 ## 11. Runtime/deployment shape
 
 The expected deployment may contain multiple processes without becoming microservices:
@@ -630,3 +644,11 @@ The repository now has one active runtime, one Prisma persistence model and one 
 ## Completion delivery reference — 2026-09-09
 
 The active implementation and its remaining external-contract boundaries are recorded in `IMPLEMENTATION_STATUS.md`. See `COMPLETION_DECISIONS.md` for durable processes, receipt predicates, Work scopes, identity and evidence semantics; `ARCHITECTURE_TO_CODE.md` for source ownership; `LOCAL_VALIDATION.md` for the final acceptance to run locally. Historical validation results do not validate the completion changes.
+
+<!-- operations-documentary-04-20261211:begin -->
+## Supplement to 10.2 — local recovery design decisions (lot 04)
+
+Owner-review target: preserve PostgreSQL/Prisma as the sole mutable operational authority. Produce a consistent owner checkpoint and a protected, self-contained immutable Kristal recovery package; retain the last verified point until a new one is completely validated and durably committed. Semantic projection is independent of the opaque recovery data. A missing payload/key/dependency or unsupported version is not recoverable. No direct database restore from semantic assertions. The existing Kristal v6 build/revise path through IK/Da’at is unchanged and must not be invoked as a dependency of local conservation. A separate local owner-authorized build/archive path is to be qualified with actual Kit/Framework contracts; no new direct write to existing canonical Kristal state or version migration is authorized.
+
+For the first implementation qualification, use isolated PostgreSQL 16 fixtures, two organizations and all required model/field/attachment dependencies. Distinguish full-instance recovery from a tenant-scoped semantic export; tenant-scoped recovery is not assumed to be lossless. Freeze or otherwise establish a documented consistent checkpoint across writers and external content. Keep the worker and dispatch disabled during restore until independent validation and reconciliation of delivered/pending/uncertain effects. Periodic and controlled-stop checkpoints are the target, not a claim of zero loss from an unexpected termination. Runtime integration, physical directory, RPO/RTO, key management, exact owner-native encoding and the recovery contract remain open until supported by evidence. Do not stop the current volatile local stack merely to test this design.
+<!-- operations-documentary-04-20261211:end -->

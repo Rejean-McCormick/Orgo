@@ -3,6 +3,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
+import { localPgliteUrl } from './koali-pglite-profile.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const apiPort = Number(process.env.KOALI_ORGO_BACKEND_PORT || process.env.PORT || 21115);
@@ -14,7 +15,7 @@ if (!Number.isInteger(dbPort) || dbPort < 1 || dbPort > 65535) throw new Error('
 if (!Number.isInteger(webPort) || webPort < 1 || webPort > 65535) throw new Error('Invalid Orgo web port');
 
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-const databaseUrl = `postgresql://postgres:postgres@127.0.0.1:${dbPort}/postgres?connection_limit=4`;
+const databaseUrl = localPgliteUrl(dbPort);
 const env = {
   ...process.env,
   DATABASE_URL: databaseUrl,

@@ -59,3 +59,9 @@ Use the narrowest evidence that can falsify the change, then broaden when needed
 Never convert a previous PASS, configured tool, route scan, static test count or documentation claim into a statement that the current tree passes.
 
 For ESCO occupation and task annotations, start with [ESCO work references](../Technical-Reference/ESCO_WORK_REFERENCES.md). Verify Work/role mutation authority, source identity, and the qualification status before treating annotations as available.
+
+<!-- operations-documentary-20261211:begin -->
+## Organisation-operations — documentary recovery design (2026-12-11)
+
+Start with [TARGET_ARCHITECTURE.md section 10.2](../Technical-Reference/TARGET_ARCHITECTURE.md#102-organisation-operations--proposed-durable-recovery-target-2026-12-11) and [LOCAL_VALIDATION.md](../Technical-Reference/LOCAL_VALIDATION.md). Preserve the existing operational/Kristal/materialization split, physical schema authority and tenant boundaries. The common Arketype profile and private recovery contract remain candidates; no implemented backup/restore API or Koali integration is inferred. Read current contracts and owner evidence before coding.
+<!-- operations-documentary-20261211:end -->

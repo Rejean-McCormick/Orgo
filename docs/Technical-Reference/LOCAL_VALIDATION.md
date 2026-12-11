@@ -87,3 +87,17 @@ Exercise failure behavior appropriate to the deployment: unavailable SMTP/provid
 `GET /api/v3/system/overview` exposes queue/process/worker state. `GET /api/v3/system/metrics` exposes authenticated Prometheus gauges. Deployment collectors, alerts, scheduled backups and retention policy remain operator responsibilities.
 
 Native Kristal/Konnaxion/Architect/kOA and host contracts must be supplied and validated separately. The shipped Orgo bridge/public contracts do not claim native compatibility that has not been demonstrated.
+
+<!-- operations-documentary-20261211:begin -->
+## Candidate recovery qualification — organisation-operations (2026-12-11)
+
+The target described in TARGET_ARCHITECTURE.md section 10.2 is not yet implemented. These are acceptance requirements, not executed results. Use isolated fixtures on PostgreSQL 16; PGlite is a fast disposable check, not native lock or durability evidence. Never use a live Koali or production database as a fixture.
+
+- Define a complete model/field/relation and external-content inventory; explain every exclusion and check referential integrity for two independent fictional tenants.
+- Capture a consistent point during concurrent writes; restore into an isolated schema-compatible target and compare logical data, IDs, relations, versions and authorized attachments.
+- Test corruption, missing references, schema incompatibility, concurrent checkpoints, storage failure and interruption; preserve the last verified recovery point.
+- Test delivered, pending and uncertain outbox effects, durable processes and timers; disable worker/external delivery during restore and reconcile before explicit activation. No blind replay.
+- Demonstrate tenant isolation, authorization, confidentiality and key/retention policy; measure declared RPO/RTO. Validate the native Kristal contract and provenance separately from database recovery.
+
+A passing semantic artifact validator or HTTP readiness does not demonstrate recovery. Add owner tests and diagnostic evidence only after the recovery contract is adopted. Do not claim a recovery command exists until implemented and qualified.
+<!-- operations-documentary-20261211:end -->
