@@ -65,3 +65,10 @@ For ESCO occupation and task annotations, start with [ESCO work references](../T
 
 Start with [TARGET_ARCHITECTURE.md section 10.2](../Technical-Reference/TARGET_ARCHITECTURE.md#102-organisation-operations--proposed-durable-recovery-target-2026-12-11) and [LOCAL_VALIDATION.md](../Technical-Reference/LOCAL_VALIDATION.md). Preserve the existing operational/Kristal/materialization split, physical schema authority and tenant boundaries. The common Arketype profile and private recovery contract remain candidates; no implemented backup/restore API or Koali integration is inferred. Read current contracts and owner evidence before coding.
 <!-- operations-documentary-20261211:end -->
+
+
+<!-- operations-documentary-09b-20261211:begin -->
+## Local Kristal recovery (PRF-25)
+
+For owner checkpoint, quiescence, isolated restore, credential/receipt reconciliation and explicit activation, start with [TARGET_ARCHITECTURE.md](../Technical-Reference/TARGET_ARCHITECTURE.md) supplements to 10.2 (lots 07 and 09B), [COMPLETION_DECISIONS.md](../Technical-Reference/COMPLETION_DECISIONS.md) lot 09B and [ARCHITECTURE_TO_CODE.md](../Technical-Reference/ARCHITECTURE_TO_CODE.md). Follow [LOCAL_VALIDATION.md](../Technical-Reference/LOCAL_VALIDATION.md) for gates R09B-01 through R09B-09. [IMPLEMENTATION_STATUS.md](../Technical-Reference/IMPLEMENTATION_STATUS.md) records dated lot 09A synthetic service evidence; production remains blocked. Do not assume a runtime gate, bulk credential operation or recovery endpoint exists. PRF-25 is descriptive, local conservation uses separate candidate native v9 artifacts, no migration of existing v6 integration and no Da'at dependency. Koali/Manager/Diag do not replace owner activation authority.
+<!-- operations-documentary-09b-20261211:end -->
