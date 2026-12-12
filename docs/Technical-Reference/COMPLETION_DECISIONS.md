@@ -75,3 +75,29 @@ The current OutboxWorker.claim selects eligible PENDING or expired PROCESSING ro
 
 IdentityService.authenticate accepts unexpired nonterminated sessions and falls back to API tokens; forApiToken also gates queued actor contexts. Global restore invalidation must reach every credential type and both authentication paths. Candidate owner operations use `LoginSession.terminated_at/terminated_reason=forced`, `ApiToken.expires_at`, `IdentityChallenge.consumed_at`, `OidcAttempt.consumed_at`; audit and verify rejection even after restart. Keep identity rows and historical evidence, do not restore secrets from outside the authorized protected checkpoint, and do not equate session invalidation with current account/role/SSO validity. Reconcile changed/revoked credentials since checkpoint; if authoritative evidence is unavailable, block the affected authority. Re-provision provider tokens separately. Test both tenants and stale user/queued token contexts. A new forward migration may be needed for the persistent gate; do not regenerate the baseline or imply these primitives are a bulk restore implementation.
 <!-- operations-documentary-09b-20261211:end -->
+
+
+<!-- operations-documentary-09j-20261212:begin -->
+## Lot 09J — reconciliation and uncertainty at the execution boundary
+
+D09B-05 through D09B-09 remain normative design constraints. An admitted fixture state, successful SQL return, CONNECT marker, health check or recent lease does not resolve the owner reconciliation obligations. No restore authority may rely solely on a copyable SQL marker or restored token.
+
+| Observed transition | Required treatment |
+|---|---|
+| Witness intent without confirmed local commit | BLOCKED; preserve both histories and predecessor fence; no automatic intent cleanup or reinitialization. |
+| Local commit without witness confirmation | BLOCKED; preserve evidence; independent operator decision required. |
+| Anchored activation without SQL grant | Not serving; do not infer process admission. Investigate grant state and approval consumption; no blind regrant. |
+| SQL grant without valid authority or uncertain grant acknowledgement | Emergency containment; independently verify connections, prepared transactions and source/target isolation; not a clean drain. |
+| SQL commit/response lost | UNKNOWN until stable owner command identity and durable state prove outcome; preserve idempotency record and request hash; do not blindly retry. |
+| External dispatch/receipt uncertain | Preserve original operation/key/receipt/attempts, quarantine and reconcile with independent provider evidence; SQL fencing does not undo delivery. |
+| Authority lost after an admitted mutation | No promise of immediate revocation or rollback; measure exposure, account for terminal or uncertain outcomes before any new checkpoint. |
+
+Owner recovery-only reconciliation must be separately authorized and auditable, before normal API/worker admission. It must not reset attempts, manufacture successful receipt or timer completion, bypass RBAC, or infer current authority from historical database equality. Resolve pending intent through a separately qualified operator protocol; no implementation of that protocol is claimed in 09J.
+<!-- operations-documentary-09j-20261212:end -->
+
+
+<!-- operations-documentary-10b1-20261212:begin -->
+## Lot 10B-1 — startup uncertainty rules
+
+A start request is not a restore activation, and must not consume a restoration approval. An existing ACTIVE generation may request a fresh process admission only when the anchor and actual SQL fence/grant remain valid. If authority or SQL identity cannot be verified, do not start. A failed/uncertain probe must not change SQL grants, reset the witness or retry an owner command. Never allow an automatic migrate/seed/autologin to repair a restored target. An admission lost after startup closes new HTTP and worker work; independent emergency containment and in-flight outcome accounting remain required before a clean freeze. If the SQL grant outcome is UNKNOWN, preserve evidence and require independent operator reconciliation. Readiness, a process exit, and a recent lease are not proofs of freeze, credential invalidation or remote effect settlement. D09B-05..09 and D09J-07 remain unchanged.
+<!-- operations-documentary-10b1-20261212:end -->

@@ -52,3 +52,47 @@ The table identifies existing source anchors and candidate integration boundarie
 
 The inventory is a starting map, not proof that all writers are fenced. Any implementation must complete R09B-01 and prove the deployment-specific role/network/storage boundaries, not only modify the listed files. Preserve standalone operation and existing provider contracts.
 <!-- operations-documentary-09b-20261211:end -->
+
+
+<!-- operations-documentary-09j-20261212:begin -->
+## Lot 09J — reviewed writer inventory and convergence map (static snapshot, not deployment certification)
+
+Review scope: supplied Orgo SmartDump and adopted 09B documents, exact source hashes checked by the companion manifest. Paths below are relative to repo root; API paths abbreviated under `apps/api/src/orgo/`. This inventory identifies classes of entrypoints, including outside Commands.run; deployment inventory and runtime negative tests remain mandatory.
+
+| Writer / path | Observed source behavior | Required control boundary |
+|---|---|---|
+| `apps/api/src/main.ts`, `bootstrap.ts`, `orgo/runtime.module.ts`, `orgo/platform/database.ts` | createApp initializes before listen; Database extends PrismaClient, connects on module init; Commands.run uses advisory transaction lock per organization/operation/key, idempotency record and 15s timeout/10s maxWait. Not a global admission gate. | Explicit admission before connection/serving and dispatch; retain transaction semantics; no shared unrestricted client identity outside owner boundary. |
+| `adapters/inbound/http/{admin,completion,operations,process,product-operations,routing,work,sync,ingress,sso,interaction-kernel}.controller.ts` and other HTTP controllers | Command and service entrypoints include admin/RBAC updates, sync/replay, ingestion, callbacks, workflow and work mutations. Public/login paths not all command-wrapped. | Gate actual ingress + underlying direct service callers; reject without false ACK; preserve RBAC and scoped idempotence. |
+| `modules/work/{work,evidence}.service.ts`, `modules/intake/intake.service.ts`, `modules/domains/{domains,domain-management}.service.ts`, `modules/communications/communications.service.ts`, `modules/orchestration/{routing,workflow}.service.ts`, `platform/database.ts` | Transaction-client writes to work/case/task, assignments, labels, evidence, signals, domain records, workflows, notification, event/audit and outbox records. | Preserve service/transaction ownership and tenant scope; block new admission, drain accepted operations. |
+| `modules/identity/{identity,identity-admin,oidc}.service.ts`, `adapters/inbound/http/{auth,sso}.controller.ts` | Direct login/session, logout, rate-limit upsert, token creation/expiry, identity challenges, account/password/role mutations and OIDC attempt create/claim. Not all use Commands.run. | Include even public auth and rate limit; separately authorized recovery-only invalidation; no autologin before activation. |
+| `modules/integrations/operations.service.ts`, `platform/outbox/worker.service.ts` | Operation create/receipt update; raw SQL CTE claim with SKIP LOCKED and UPDATE; lease renewal, completion/failure transaction, notification/operation updates; provider I/O before acknowledgement. | Gate claim, renew, dispatch and settle; account for in-flight effect independently; no blind redrive. |
+| `modules/orchestration/{process-manager,escalation}.service.ts` | Direct tick transaction and failure update; process advance/redrive/child/revision, escalation SELECT FOR UPDATE SKIP LOCKED and WorkService mutation. | Fence scheduler, stale actors and system permissions; preserve plans, deadlines and dependency predicates. |
+| `apps/api/src/worker.ts` | Worker context starts independently, heartbeat upsert, cleanup of rate limit/OIDC/heartbeat rows, process tick, escalation and outbox loop. | Gate startup and every admission path, include housekeeping; stop restart and drain before session revocation. |
+| `scripts/email-ingress.py`, `adapters/inbound/http/ingress.controller.ts`, Prisma schema, `modules/work/evidence.service.ts` | Mail ingress sends API request; current inboxEmail envelope stores attachment base64 in DB; WorkAttachment content is ByteA. Schema also declares EmailAttachment.storage_location; actual external storage providers/writers must be inventoried if used. 08/09F external members are fixture data, not proof that current ingress writes external files. | No false mail ACK; inventory real attachment store/references/credentials, freeze all required bytes; distinguish inline and external. |
+| `docker-compose.yml`, `apps/api/package.json`, `apps/api/prisma/seed.ts`, migrations, `apps/api/scripts/fakeplant-people.mjs` | Compose shares orgo DB identity across migrate/API/worker/seed; migrate deploy and seed can write independently. Fakeplant script creates own PrismaClient. Restart policies exist. | Separate runtime/migration/setup roles and secrets, disable setup and supervisor restart during freeze/restore; verify no ownership/privileged bypass. |
+| `tools/fakeplant_ik/bootstrap.cjs`, `tools/fakeplant_ik_e2e_fix/audit-and-fix.cjs`, `tools/fakeplant_tandem/service-token.cjs`, `tools/tandem/diag-fakeplant-acl.cjs` | Direct Prisma maintenance, token create/delete/update and audit records; diagnostic uses read-only transaction. | Inventory actual invocation and credentials, prohibit operator maintenance during freeze unless isolated authorized recovery; prove read-only role, not script convention. No change to bridge contracts. |
+| `tools/scenario-injector/`, `tools/tandem-education/`, `tools/tandem/`, root launch/import scripts | Operator/validation/injection tooling may call API or execute maintenance/setup; static candidates are not proof of installed paths. | Enumerate active jobs and launch wrappers on deployment; no test/import writers during pilot; deny fresh connections. |
+| `scripts/operations/{backup,restore}.sh`, `scripts/koali-local-stack.mjs`, `adapters/inbound/http/health.controller.ts` | Dump/restore use explicit URLs; restore is a writer; local PGlite in-memory stack applies migrations/seeds before launch; readiness SELECT 1 is not owner admission. | Dedicated read-only dump, isolated restore role, no implicit PGlite pilot conversion; distinct admitted/ready state and owner stop receipt. |
+
+The companion WRITER_SCAN_09J.json is a lexical scan with source-line candidates (including false positives and read operations), not a semantic completeness proof. Indirect calls, generated Prisma client, deployed environment variables/role memberships, database triggers/sequences/extensions, external stores and host jobs require deployment evidence. No unknown writer is allowed through R09B-01. Do not change historical integration routes, schemas or contracts to accommodate fixture architecture.
+<!-- operations-documentary-09j-20261212:end -->
+
+
+<!-- operations-documentary-10b1-20261212:begin -->
+## Lot 10B-1 — startup boundary mapping (observed source / candidate changes)
+
+| Owner source | Observed behavior | Next implementation boundary |
+|---|---|---|
+| apps/api/src/main.ts | createApp then listen and ready log | protected admission before startup, recheck before listening/ready |
+| apps/api/src/bootstrap.ts | validate SSO, NestFactory.create, middleware, app.init | common pre-init guard and pre-auth/ingress admission middleware |
+| apps/api/src/orgo/platform/database.ts; platform.module.ts | Database extends PrismaClient, onModuleInit connects; global provider | scoped identity/config and connection defense, no change to Commands transactions |
+| apps/api/src/app.module.ts; orgo/runtime.module.ts | shared RuntimeModule; global AuthGuard/Envelope | prevent protected direct initialization bypass; preserve tenant/RBAC ownership |
+| apps/api/src/orgo/adapters/inbound/http/boundary.ts | public routes skip AuthGuard, authentication occurs in guard | admission before auth/public paths, not only mutation controllers |
+| apps/api/src/orgo/adapters/inbound/http/health.controller.ts | live is process only; ready SELECT 1 | live stays separate, readiness includes admission and DB identity |
+| apps/api/src/worker.ts | context creation then heartbeat/process/cleanup/escalation/outbox loop | pre-context admission, checks before each unit, loss and drain accounting |
+| apps/api/prisma/seed.ts; apps/api/package.json; root package.json | direct Prisma seed, prisma migrate deploy and source/dist commands | explicit protected maintenance path and external credential isolation; wrapper alone insufficient |
+| docker-compose.yml; apps/api/Dockerfile | same PostgreSQL identity for API/worker/migrate/seed; direct dist entrypoints and restart policy | separate opt-in protected deployment and roles; no automatic grant on restart |
+| scripts/koali-local-stack.mjs; koali.integration.json | historical in-memory PGlite, seed then API/worker, local autologin | retain unchanged; not a protected deployment, never use protected credentials here |
+
+No file in this table is changed by 10B-1. The actual deployment/process/credential inventory remains incomplete; direct tools and external writers remain R09B-01 requirements. New admission service/adapter placement and concrete transport are to be reviewed in staged 10B-2; no provider or domain ownership changes.
+<!-- operations-documentary-10b1-20261212:end -->

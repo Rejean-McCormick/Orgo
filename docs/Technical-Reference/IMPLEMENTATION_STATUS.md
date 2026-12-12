@@ -114,3 +114,29 @@ Dated local Windows evidence, `Kristal_Operations_Lot09_Result_c499c2f63a6a.zip`
 
 Actual owner classes exercised: tenant boundary, concurrent idempotent commands, rollback, native SKIP LOCKED, restored idempotency, process plan/revision/deadline, mock receipt settlement and no duplicate mock effect, explicit human approval, future timer preservation, targeted logout, selective mock release. The test observed a valid restored old session, an external effect without ack and reclaim of an expired uncertain lease. A fixture-only gate held missing receipts. All provider adapters were replaced, fetch denied, host not an OS egress sandbox; no actual HTTP server or worker loop, no live writer freeze, bulk credential policy, production provider reconciliation, durable activation, real-data protection/publication or RPO guarantee. No Da'at operation. New lot 09B design in TARGET_ARCHITECTURE.md, COMPLETION_DECISIONS.md, ARCHITECTURE_TO_CODE.md and LOCAL_VALIDATION.md remains unimplemented. Do not promote these results to production readiness or replace earlier release qualification.
 <!-- operations-documentary-09b-20261211:end -->
+
+
+<!-- operations-documentary-09j-20261212:begin -->
+## 2026-12-12 — experimental control, fencing and recovery convergence (09C–09I)
+
+All results below are dated Windows fixture reports; exact report/archive digests and reported check inventories are in the companion EVIDENCE_09J.json. 09A remains the preceding owner-service fixture baseline. These are **not full R09B gate passes**, a release or runtime implementation. Later suites inherit tests: do not add their totals as independent coverage.
+
+| Lot / result archive suffix | Recorded result | Boundary / negative observation |
+|---|---|---|
+| 09C R2 `fa40ea94b329` | 35 functional + 1 observed limit, 119 pins | SQLite synthetic authority; coherent whole-store rollback undetected. |
+| 09D R2 `0b237a3c30c6` | 31 native PASS + 1 observation; 14 unit; 119 pins | PostgreSQL 16.13 controlled roles, 78 tables; NOLOGIN alone leaves sessions; trusted admin and no cross-store atomicity. |
+| 09E `79b76cba15e3` | 27 functional + 2 observations, 119 pins | Emulated separate witness; joint rollback and SQL non-revocation remain. Pending intent blocks. |
+| 09F `8dd38dad2f4d` | 56 native PASS + 1 observation; 67 unit; 495 pins | Coordinated actual v9 reconstructed dump, 78 tables/6 fixture rows/2 external members, 15 Diag levels; source unchanged. Witness loss needs explicit SQL fencing; CONNECT marker copyable with cluster rollback. |
+| 09G `5fb3977b1f01` | 51 native PASS + 2 observations; 81 unit; 495 pins | Guard/watchdog lease on UPDATE organizations only; fencing observed after ~23s, not deadline. Watchdog loss allows fresh login and prior mutation commit. |
+| 09H `4fc5ea8fcbab` | 20 native PASS + 2 observations; 95 unit; 495 pins | Deferred trigger rejects ordinary late commits on fixture paths; SET CONSTRAINTS IMMEDIATE and PREPARE/COMMIT PREPARED bypass; no generic commit barrier. |
+| 09I `faca3b43cc3c` | 20 native PASS + 1 observation; 115 unit; 495 pins | One typed rename, Linux peer identity inside Docker, 2PC disabled, blocked UPDATE controller-loss test; direct writer identity overrides timeout; no actual Prisma boundary. |
+
+All fixtures production-blocked. No actual HTTP/worker integration of these mechanisms, exhaustive deployment writer inventory, bulk credential invalidation, real provider reconciliation, independent physical witness, protected publication/key policy or absolute commit/fencing guarantee. See TARGET_ARCHITECTURE lot 09J for design convergence and LOCAL_VALIDATION for outstanding gates. No code, migration, version or existing contract changed by 09J.
+<!-- operations-documentary-09j-20261212:end -->
+
+
+<!-- operations-documentary-10b1-20261212:begin -->
+## Lot 10B-1 — dated evidence and non-claims
+
+10A Windows report `Kristal_Operations_Lot10A_Result_dd1858974a94.zip`: ROLE_SEPARATION_PRISMA_FIXTURE_PASS_PRODUCTION_BLOCKED, 19 main checks, PostgreSQL 16.13, 517 owner pins before/after; actual Prisma 5.14 service calls, selective API fencing with worker continuing, isolated restore of 78 tables without source ACL. 70.24 seconds. Broad application DML and privileged fixture admin, raw migration SQL, no HTTP startup/worker loop, no full writer inventory or actual deployment isolation. No new runtime changes in 10B-1. D10B-01..06 and R10B-01..10 are design and required tests, not implementation evidence. All R10B checks and full R09B gates remain NOT_RUN; production BLOCKED. Existing profiles unchanged.
+<!-- operations-documentary-10b1-20261212:end -->

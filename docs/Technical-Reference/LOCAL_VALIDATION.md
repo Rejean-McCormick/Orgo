@@ -132,3 +132,46 @@ Retain all lot 07 gates. Lot 09A R4 evidence is a fixture service-level baseline
 
 Record per-gate PASS/FAIL/BLOCKED/NOT_RUN with evidence, scope, exact source versions and attempt IDs (no secrets). Required unexecuted gates block the corresponding production verdict. Keep native Kristal conformance, byte reconstruction, database equality, operational reconciliation, protected publication and activation as distinct verdicts. A successful experimental reactivation with doubles is not provider-native qualification. No real data or production activation until all required gates for that deployment pass. No new script or endpoint is claimed by this document.
 <!-- operations-documentary-09b-20261211:end -->
+
+
+<!-- operations-documentary-09j-20261212:begin -->
+## Lot 09J — gate convergence after 09C–09I
+
+Retain all R09B gates and the lot 07 protected publication gates. All nine gates below are **NOT_RUN at full owner/deployment scope**; partial fixture evidence is listed separately, not recorded as a gate PASS. Overall production remains BLOCKED. The document update itself is not runtime qualification.
+
+| Gate | Dated partial evidence | Required next owner proof |
+|---|---|---|
+| R09B-01 | 09D/G/I controlled roles, sessions and one typed command; 09J static source inventory | Complete runtime/credential/dependency inventory, role separation, real API/worker and direct callers, maintenance, restart, fresh connection, external writers. |
+| R09B-02 | 09D/F controlled clients drain; G/I emergency containment | Concurrent real API/worker with two tenants, terminal outcomes and no false ACK, no uncontrolled dispatch, hung effect blocks clean freeze. |
+| R09B-03 | 08, 09A/F native reconstruction and equality on fixtures | All real required bytes/dependencies under owner freeze; incompatible and nonempty target rejection, protected publication, actual owner scope. |
+| R09B-04 | 09C/E state/anchor tests, 09D/F grant order, G/H/I failure/containment | Real independent witness, rollback and lost-intent resolution, SQL grant/ack uncertainty, predecessor and all writer fencing, direct restart, real host failure. |
+| R09B-05 | 09A targeted session termination and observation of surviving restored credential | Bulk four credential classes, current role/account/password/SSO changes, stale queued actors, both tenants, no seed/autologin. |
+| R09B-06 | 09A mock receipt and missing ack/lease observation | Independent provider evidence including post-checkpoint absent/PENDING0, durable quarantine and no pre-admission dispatch, stale claim, authenticated receipts. |
+| R09B-07 | 09A selected real process class assertions | Full real plan/revision/deadline/receipt predicates and current human authority, blocked dependencies, no timer reset. |
+| R09B-08 | 09C–I fixture-only admission/fencing and interruption checks | Actual startup and restart gates on API/worker/ingress/seed, isolated recovery scope, forged/reused approvals, unknown outcomes and no provider I/O. |
+| R09B-09 | 09C/E/F last verified/partial-transition logic; no protected publication proof | Keys/ACL/quota, durable atomic publication and pointer, real OS interruption, no failed-stop success, measured RPO/RTO. |
+
+Additional negative requirements for implementation: test runtime roles cannot gain owner/admin/DDL privileges or bypass via raw SQL credentials; check 2PC setting and prepared transactions; demonstrate Prisma interactive and array transactions, pool reconnect, rollback/idempotence and SKIP LOCKED with actual owner service calls. Test loss of witness, guardian and watchdog, stale session and expired lease, direct process invocation and scheduler restart; measure exposure without interpreting timeout as successful drain. Include late commit and early constraint execution from 09H and role-identity override from 09I as explicit threat-model regressions, not promises that a trigger prevents all commits. Test response loss after successful commit with owner idempotency evidence and UNKNOWN without replay. Test whole local+witness rollback and cluster marker rollback against the chosen independent trust domain. Do not erase or soften R09B requirements to make a fixture pass. Report separate outcomes and exact deployment scope; no production pass from historical tests.
+<!-- operations-documentary-09j-20261212:end -->
+
+
+<!-- operations-documentary-10b1-20261212:begin -->
+## Lot 10B-1 — startup acceptance matrix (design only)
+
+Prerequisite: 10A dated role separation PASS, 09J adopted, exact pinned sources and installed Prisma R4 pair. Run the next lot with true API and worker entrypoints in an isolated staged source tree, disposable PostgreSQL 16, random loopback ports, explicit fixture-only credentials, no real provider/ingress/SMTP/SSO activity. Use bounded process waits and capture redacted evidence; verify no leftover processes/containers. No install/generate against owner tree, no shared database, no changes to existing local launcher. Actual API/worker entrypoints must be tested; mock gate unit tests alone are insufficient.
+
+| ID | Required observable result |
+|---|---|
+| R10B-01 | Missing/malformed/unavailable authority, wrong instance/generation/epoch/purpose, stale/replayed/forged response and timeout: no Nest/Prisma normal init, bind, heartbeat, provider I/O; nonzero startup exit. |
+| R10B-02 | ACTIVE alone, pending intent, predecessor not fenced, approval unconsumed or isolated target: no startup; no automatic grant or approval consumption. |
+| R10B-03 | API/worker allowed with correct distinct SQL roles and exact DB binding; wrong DB, swapped credentials, owner/admin role or wrong cluster refused before normal init; check actual session identity not URL string. |
+| R10B-04 | True API startup, live/ready semantics and authorized owner operation through HTTP, including two tenants. Closed gate rejects operational/public/auth/ingress before effects with 503, no false ACK. |
+| R10B-05 | True worker startup, heartbeat/process/outbox paths, loss of authority before first work and between units, no provider calls while blocked; mock provider only when explicitly enabled in fixture. |
+| R10B-06 | Direct createApp, direct worker invocation, raw Prisma/direct CLI and supervisor restart cannot use protected credentials without policy; identify any bypass as BLOCKED, not PASS. |
+| R10B-07 | Explicit maintenance role/purpose and isolated target; migrate/seed/autologin refused in protected normal/restore state; actual prisma migrate deploy history tested separately; no legacy fallback on missing protected config. |
+| R10B-08 | Authority loss or DRAINING after startup: close new admissions, readiness false, independent SQL fencing; account for in-flight/UNKNOWN and race between admission and initialization. Never declare clean drain from process termination. |
+| R10B-09 | Source fence then authorized target; direct restart while frozen, stale previous-generation grant, no regrant after uncertainty; real independent witness/credential isolation not assumed from fixture. |
+| R10B-10 | Existing legacy/PGlite path unchanged; architecture/typecheck/unit tests and native PostgreSQL integration where applicable, separate verdict for each; no production admission until complete R09B qualification. |
+
+10B-1 only verifies documents and references. All R10B checks above are NOT_RUN; no startup or runtime proof claimed. Later fixture results must distinguish application checks from actual OS/SQL credential confinement and provider containment. Record actual child process exit, DB session and mutation observations, readiness, provider attempts and cleanup, not just log strings.
+<!-- operations-documentary-10b1-20261212:end -->

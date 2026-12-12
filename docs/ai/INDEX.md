@@ -72,3 +72,17 @@ Start with [TARGET_ARCHITECTURE.md section 10.2](../Technical-Reference/TARGET_A
 
 For owner checkpoint, quiescence, isolated restore, credential/receipt reconciliation and explicit activation, start with [TARGET_ARCHITECTURE.md](../Technical-Reference/TARGET_ARCHITECTURE.md) supplements to 10.2 (lots 07 and 09B), [COMPLETION_DECISIONS.md](../Technical-Reference/COMPLETION_DECISIONS.md) lot 09B and [ARCHITECTURE_TO_CODE.md](../Technical-Reference/ARCHITECTURE_TO_CODE.md). Follow [LOCAL_VALIDATION.md](../Technical-Reference/LOCAL_VALIDATION.md) for gates R09B-01 through R09B-09. [IMPLEMENTATION_STATUS.md](../Technical-Reference/IMPLEMENTATION_STATUS.md) records dated lot 09A synthetic service evidence; production remains blocked. Do not assume a runtime gate, bulk credential operation or recovery endpoint exists. PRF-25 is descriptive, local conservation uses separate candidate native v9 artifacts, no migration of existing v6 integration and no Da'at dependency. Koali/Manager/Diag do not replace owner activation authority.
 <!-- operations-documentary-09b-20261211:end -->
+
+
+<!-- operations-documentary-09j-20261212:begin -->
+## Lot 09J — convergence after experimental recovery lots 09C–09I
+
+Read [TARGET_ARCHITECTURE.md](../Technical-Reference/TARGET_ARCHITECTURE.md) supplement 10.2 design 0.3 first: preserve Prisma and owner service authority, establish instance-wide admission and role separation, coordinate durable independent witness with actual fencing, keep protection of keys/publication and reconciliation blocking. [ARCHITECTURE_TO_CODE.md](../Technical-Reference/ARCHITECTURE_TO_CODE.md) lot 09J maps static writer paths; [COMPLETION_DECISIONS.md](../Technical-Reference/COMPLETION_DECISIONS.md) records uncertainty handling; [IMPLEMENTATION_STATUS.md](../Technical-Reference/IMPLEMENTATION_STATUS.md) records the fixture evidence; [LOCAL_VALIDATION.md](../Technical-Reference/LOCAL_VALIDATION.md) maintains R09B-01..09 (all NOT_RUN at full deployment scope). Do not mistake the 09I typed rename or 09H triggers for an adopted runtime, or a fixture PASS for activation authority. No new runtime module or endpoint is installed by these documents.
+<!-- operations-documentary-09j-20261212:end -->
+
+
+<!-- operations-documentary-10b1-20261212:begin -->
+## Lot 10B-1 — protected native PostgreSQL startup (design)
+
+Read TARGET_ARCHITECTURE (D10B-01..06), ARCHITECTURE_TO_CODE (actual entrypoint mapping), LOCAL_VALIDATION (R10B-01..10), COMPLETION_DECISIONS (startup uncertainty) and IMPLEMENTATION_STATUS (dated 10A evidence). Contract adoption precedes staged implementation. Preserve Prisma, legacy PGlite and existing routes; no claim of production admission or deployment change.
+<!-- operations-documentary-10b1-20261212:end -->
