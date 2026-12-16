@@ -1,3 +1,4 @@
+import { requireAdmission, verifyIdentity } from './runtime-admission';
 import { Inject } from '@nestjs/common';
 import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { Prisma, PrismaClient } from '@prisma/client';
@@ -13,7 +14,9 @@ export class Database
   implements OnModuleInit, OnModuleDestroy
 {
   async onModuleInit() {
+    await requireAdmission();
     await this.$connect();
+    try { await verifyIdentity(this); } catch (error) { await this.$disconnect(); throw error; }
   }
   async onModuleDestroy() {
     await this.$disconnect();

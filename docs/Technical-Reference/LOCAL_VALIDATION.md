@@ -175,3 +175,34 @@ Prerequisite: 10A dated role separation PASS, 09J adopted, exact pinned sources 
 
 10B-1 only verifies documents and references. All R10B checks above are NOT_RUN; no startup or runtime proof claimed. Later fixture results must distinguish application checks from actual OS/SQL credential confinement and provider containment. Record actual child process exit, DB session and mutation observations, readiness, provider attempts and cleanup, not just log strings.
 <!-- operations-documentary-10b1-20261212:end -->
+
+
+<!-- operations-documentary-10b3-20261214:begin -->
+## Lot 10B-3 — adoption and legacy regression
+
+Before owner code changes: verify exact R11 proof and nine payload hashes; check all 530 baseline references and absent new paths; run independent original/candidate isolated stages using installed dependencies, two owner migrations, in-memory PGlite on random loopback ports, no inherited credentials or admission configuration. Require owner architecture and TypeScript checks, 35 unit tests, 38 integration cases (37 PASS; only the existing PGlite native SKIP LOCKED skip), actual compiled API live/ready and actual worker heartbeat, teardown and unchanged owner pins. The R11 fixture pass supplies partial R10B-01..09 evidence; R10B-06/07/08/09 retain explicit bypass, maintenance, uncertainty and physical authority blockers. R10B-10 gains bounded legacy regression only if the dated local 10B-3 report confirms both variants; no full deployment or Koali launcher test is claimed. All full R10B and R09B gates remain NOT_RUN. Failures block adoption. On rollback preserve exact originals and refuse divergent edits.
+<!-- operations-documentary-10b3-20261214:end -->
+
+
+<!-- operations-documentary-10c1-20261214:begin -->
+## Lot 10C-1 — deployment identity acceptance gates
+
+All R10C gates are NOT_RUN. Use an isolated fresh PostgreSQL 16 cluster/project, random identifiers, fixture-only secrets, exact post-10B3 sources and installed Prisma 5.14 reviewed pair. No production URLs/volumes or inherited real provider configuration. Use direct Node executable and R11/R3 process ownership safeguards where applicable. Verify pins and cleanup before declaring a fixture result. Full R09B/R10B remain independently required.
+
+| Gate | Required native proof |
+|---|---|
+| R10C-01 Configuration | Validate resolved standalone config (redacted), unique project/volumes, no historical secret or URL inheritance, no published DB port unless explicit loopback fixture; missing/swapped secret blocks. Protected startup cannot fall back to legacy or fixture-10b2. No change to historical Compose/local path. |
+| R10C-02 Provisioning | Fresh cluster, bootstrap admin isolated, dedicated DB/schema owners, purpose+generation roles initially closed, exact DB/cluster/session identity. Repeated provision refuses conflicting existing scope, never resets existing cluster or recreates lost authority. |
+| R10C-03 ACLs | Inventory effective attributes, memberships, schema/table/routine/type/sequence/DB/default ACL, PUBLIC grants and ownership. Negative direct SQL tests for DDL, TRUNCATE, grant/role switching, privileged functions/files, migration history mutation and cross-DB access. Verify 2PC disabled and no prepared xacts. Newly created object closed pending review. |
+| R10C-04 Migration | Actual installed `prisma migrate deploy` applies both owner migrations and records real `_prisma_migrations` checksums; rerun no changes, failure closes admission. Validate schema and ACL after migration; distinguish 78 business tables from migration metadata. No manual fabricated history. |
+| R10C-05 Runtime | Actual Prisma owner API/worker service transactions with role split, concurrent idempotence, rollback, tenant boundary, heartbeat/outbox SKIP LOCKED, sequence and trigger semantics; verify denied DDL and distinct identity. Actual entrypoint protection only with real admission; otherwise keep scope fixture and block full gate. |
+| R10C-06 Maintenance | Direct migration/seed attempts with operational credentials refused, explicit approved maintenance identity allowed only in maintenance scope, seed absent during normal/restore boot and closed afterward. Restart cannot bypass policy. |
+| R10C-07 Scoped fencing | Control requester cannot change any role, signal arbitrary backend or mutate business data. Trusted executor refuses wrong DB/role/generation, privileged/admin/other instance target, unapproved opening, repeated/stale request, injected names and missing evidence; prove role/session postconditions under concurrency. Selective API fence leaves authorized worker unaffected. |
+| R10C-08 Generation and loss | Deny reconnect after NOLOGIN and revoke/terminate, source and target identities distinct, stale secret/approval cannot reopen source or target, supervisor restart blocked. Unknown grant/fence result remains closed pending evidence; distinguish emergency containment from successful drain. |
+| R10C-09 Backup | Native dump with read-only conservation identity; no mutation/sequence advancement, owner/source unchanged, all required bytes and dependencies covered. Capture only after freeze proof; fixture equality alone not R09B-03 PASS. |
+| R10C-10 Restore | Reject nonempty/wrong/source target, actual restore from verified bytes with no owner/ACL import; compare data/schema/sequence/history before reconciliation; confirm target grants are rebuilt explicitly, old credentials fail, restoration role revoked. No automatic activation. |
+| R10C-11 Secrets and containment | No secrets in source/build/log/report/other service env; test missing, swapped, stale credentials, direct CLI and process isolation; distinguish local admin bypass, egress and privileged executor limits. Cleanup only own processes/containers/volumes; owner pins unchanged. |
+| R10C-12 Non-regression | Historical local PGlite and Compose source/config unchanged; verify actual typecheck, unit/integration and legacy startup behavior for any later code changes. Native candidate must not claim entire Koali launcher or production protection. |
+
+Each gate separately PASS/FAIL/BLOCKED/NOT_RUN with exact observed evidence and limits. A subfixture may be qualified without full R10C gate PASS; do not treat absence of tests or forced cleanup as positive evidence. No real deployment until required owner decisions and gates are satisfied.
+<!-- operations-documentary-10c1-20261214:end -->

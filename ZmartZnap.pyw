@@ -313,6 +313,7 @@ def build_zip(root: Path, output: Path) -> Path:
                 archive.write(source, arcname=relative)
             index_lines = [
                 "ZmartZnap snapshot file index",
+                f"Source root: {root}",
                 f"Files included: {len(files)}",
                 "",
                 *(relative for _source, relative in files),

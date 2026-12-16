@@ -1,3 +1,4 @@
+import { requireWorker, denyFixtureProvider, AdmissionDenied } from '../runtime-admission';
 import { deliverHttpChannel } from '../../modules/communications/channels/http-delivery';
 import { Inject } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
@@ -36,6 +37,7 @@ export class OutboxWorker {
     @Inject(IdentityService) private readonly identity: IdentityService,
   ) {}
   async claim(): Promise<OutboxMessage | undefined> {
+    await requireWorker();
     const token = randomUUID();
     const rows = await this.db.$queryRaw<OutboxMessage[]>`
       WITH candidate AS (
@@ -89,6 +91,7 @@ export class OutboxWorker {
     );
   }
   private async deliver(message: OutboxMessage) {
+    await requireWorker();
     if (
       !(await this.db.organization.findFirst({
         where: { id: message.organization_id, status: 'active' },
@@ -157,6 +160,7 @@ export class OutboxWorker {
       });
       const adapter = this.adapters[operation.provider];
       if (!adapter) throw new DeliveryError('UNSUPPORTED_PROVIDER', false);
+      await denyFixtureProvider();
       const receipt = await adapter.execute({
         operation_id: operation.id,
         organization_id: message.organization_id,
@@ -211,6 +215,7 @@ export class OutboxWorker {
           z.object({ subject: z.string(), body: z.string() }),
           notification.payload,
         );
+        await denyFixtureProvider();
         const smtp = createTransport({
           ...parseConnectionUrl(process.env.SMTP_URL),
           connectionTimeout: 10000,
@@ -237,6 +242,7 @@ export class OutboxWorker {
           z.object({ subject: z.string(), body: z.string() }),
           notification.payload,
         );
+        await denyFixtureProvider();
         await deliverHttpChannel(notification.channel, {
           id: notification.id,
           organization_id: notification.organization_id,
@@ -261,7 +267,7 @@ export class OutboxWorker {
   }
   async handle(message: OutboxMessage) {
     const heartbeat = setInterval(() => {
-      void this.db.outboxMessage
+      void requireWorker().then(() => this.db.outboxMessage
         .updateMany({
           where: {
             id: message.id,
@@ -270,12 +276,13 @@ export class OutboxWorker {
           },
           data: { locked_until: new Date(Date.now() + 60000) },
         })
-        .catch(() => {});
+        ).catch(() => {});
     }, 20000);
     heartbeat.unref();
     try {
       await this.deliver(message);
     } catch (error) {
+      if (error instanceof AdmissionDenied) throw error;
       const code =
         error instanceof DeliveryError || error instanceof DomainError
           ? error.code

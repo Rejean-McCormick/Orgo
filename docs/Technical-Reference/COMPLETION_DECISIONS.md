@@ -101,3 +101,19 @@ Owner recovery-only reconciliation must be separately authorized and auditable, 
 
 A start request is not a restore activation, and must not consume a restoration approval. An existing ACTIVE generation may request a fresh process admission only when the anchor and actual SQL fence/grant remain valid. If authority or SQL identity cannot be verified, do not start. A failed/uncertain probe must not change SQL grants, reset the witness or retry an owner command. Never allow an automatic migrate/seed/autologin to repair a restored target. An admission lost after startup closes new HTTP and worker work; independent emergency containment and in-flight outcome accounting remain required before a clean freeze. If the SQL grant outcome is UNKNOWN, preserve evidence and require independent operator reconciliation. Readiness, a process exit, and a recent lease are not proofs of freeze, credential invalidation or remote effect settlement. D09B-05..09 and D09J-07 remain unchanged.
 <!-- operations-documentary-10b1-20261212:end -->
+
+
+<!-- operations-documentary-10b3-20261214:begin -->
+## Lot 10B-3 — adoption does not confer admission
+
+The exact qualified fixture hooks can be installed as inactive-by-default code only after local regression. No change to production enablement, credentials, grants, seed/migrate policy, observer authority or external side effects. Retain explicit uncertainty: an application refusal is not SQL fencing; loss with in-flight work is not clean drain. R11 proves manual independent fencing only. Partial installation is not acceptance: retain backups, block further use, verify or rollback under exclusive maintenance. No automatic fallback from a configured fixture profile. No automatic repair or activation.
+<!-- operations-documentary-10b3-20261214:end -->
+
+
+<!-- operations-documentary-10c1-20261214:begin -->
+## Lot 10C-1 — identity lifecycle and failure decisions
+
+D10C-01..08 are specified in TARGET_ARCHITECTURE.md. Adoption approves the design requirements only, not SQL grants, Compose deployment, real identity changes or recovery. Implementation order: (1) disposable cluster provisioning and effective ACL manifest including actual Prisma migration history; (2) scoped close-only control executor and adversarial tests; (3) standalone configuration/secret isolation and true admission transport; (4) protected conservation/restore and complete deployment qualification. Steps may be subdivided; only verified owner changes may be adopted.
+
+Missing/incorrect identity, credential, owner policy or catalog evidence: stop before opening admission. Partial provisioning: preserve evidence, quarantine and require explicit reviewed continuation; never adopt arbitrary preexisting roles or DB. Interrupted migration or ACL reconciliation: no app startup, record actual history/ACL and inspect; no reset or guessed success. Ambiguous SQL closure/opening: block and inspect actual cluster/role/session/authority; no automatic grant/retry; preserve independent witness. A close-only executor may quarantine a bound role but cannot confer activation; approval consumption and predecessor fence are separate checks. Maintenance, administrator and restore credentials are writers and must be absent/fenced for a successful clean checkpoint. Emergency termination cancels uncommitted work but does not establish clean drain or external effect outcome. Source ACL never acts as recovery authority; target stays isolated until independently re-established ACL, equality, reconciliation and approval. No live volume or historical launch changes in 10C-1.
+<!-- operations-documentary-10c1-20261214:end -->

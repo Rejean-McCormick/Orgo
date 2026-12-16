@@ -96,3 +96,28 @@ The companion WRITER_SCAN_09J.json is a lexical scan with source-line candidates
 
 No file in this table is changed by 10B-1. The actual deployment/process/credential inventory remains incomplete; direct tools and external writers remain R09B-01 requirements. New admission service/adapter placement and concrete transport are to be reviewed in staged 10B-2; no provider or domain ownership changes.
 <!-- operations-documentary-10b1-20261212:end -->
+
+
+<!-- operations-documentary-10b3-20261214:begin -->
+## Lot 10B-3 — exact R11 fixture hook mapping
+
+The adoption manifest covers seven existing files: `apps/api/src/main.ts`, `bootstrap.ts`, `worker.ts`, `orgo/platform/database.ts`, `orgo/adapters/inbound/http/health.controller.ts`, `orgo/platform/outbox/worker.service.ts`, `orgo/modules/identity/local-autologin-policy.ts`; two new modules: `orgo/platform/admission.ts` (signed fresh nonce gate, latch) and `orgo/platform/runtime-admission.ts` (fixture identity probe and runtime checks). Paths after the first are relative to `apps/api/src`. No changes to Prisma schema, migration, seed, Compose, Koali launcher, endpoint names or business authority. Profile absent => legacy path; the fixture profile is not an OS boundary. No R11 Python/Node harness, fixture responder or key is installed into the owner runtime. The installed hooks still need real authority transport, supervisor/credential containment and independent SQL fencing.
+<!-- operations-documentary-10b3-20261214:end -->
+
+
+<!-- operations-documentary-10c1-20261214:begin -->
+## Lot 10C-1 — deployment mapping (design, not installed implementation)
+
+| Actual source reviewed | Current behavior / next bounded change |
+|---|---|
+| `docker-compose.yml` | postgres uses POSTGRES_USER=orgo; migrate, api, worker and setup seed share its DATABASE_URL. Existing named volume orgo_data; API/worker depend on migration completion. Leave exact file unchanged; candidate separate standalone config with explicit lifecycle and distinct secrets. |
+| `apps/api/Dockerfile`, root and API package.json | Node 22 build, Prisma generate, TypeScript build, `USER node`; actual scripts db:migrate -> prisma migrate deploy and db:seed -> tsx prisma/seed.ts. Do not replace Prisma or modify build/seed scripts in this documentary lot. |
+| `apps/api/prisma/migrations/*/migration.sql` | Initial public/insights schema and owner triggers, forward-only role semantic annotation. 10A applied SQL directly, not Prisma history. Test actual migrate deploy; `_prisma_migrations` separate from 78 business tables. |
+| `apps/api/prisma/seed.ts` | Direct Prisma transaction, admin password and identity upserts; no recovery admission guard. Separate maintenance identity and explicit purpose required; credential boundary cannot rely on fixture hooks alone. |
+| `apps/api/src/orgo/platform/admission.ts`, `runtime-admission.ts` | Adopted R11 fixture only, signed response and actual SQL identity query; NODE_ENV=test, loopback and fixture_source constraint. No production profile implemented. Do not change or bypass fixture to run production Compose. |
+| `apps/api/src/orgo/platform/database.ts`, `main.ts`, `bootstrap.ts`, `worker.ts` | Adopted startup/continuous hooks, distinct API/worker purpose; preserve services and historical default. Credential provisioning, real authority, maintenance and direct CLI controls still missing. |
+| `scripts/operations/backup.sh`, `restore.sh` | pg_dump custom/no-owner and pg_restore single-transaction/exit-on-error/no-owner; historical restore does not suppress ACL. Protected candidate separate no-acl entrypoint and independent fresh-target/owner/ACL verification. |
+| `scripts/koali-local-stack.mjs`, `scripts/koali-pglite-profile.mjs`, `koali.integration.json` | Historical local runtime remains unchanged, no conversion or launcher migration. |
+
+Next lot 10C-2: design SQL provisioning/ACL candidate and native fixture using existing dependencies, actual Prisma migration history and distinct roles, with strict negative tests before any installation. No blanket owner credentials in application services, no broad control login privileges. Complete writer and provider inventory remains open. Actual protected Compose deployment is a later gate, not an artifact of 10C-1.
+<!-- operations-documentary-10c1-20261214:end -->

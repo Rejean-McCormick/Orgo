@@ -86,3 +86,21 @@ Read [TARGET_ARCHITECTURE.md](../Technical-Reference/TARGET_ARCHITECTURE.md) sup
 
 Read TARGET_ARCHITECTURE (D10B-01..06), ARCHITECTURE_TO_CODE (actual entrypoint mapping), LOCAL_VALIDATION (R10B-01..10), COMPLETION_DECISIONS (startup uncertainty) and IMPLEMENTATION_STATUS (dated 10A evidence). Contract adoption precedes staged implementation. Preserve Prisma, legacy PGlite and existing routes; no claim of production admission or deployment change.
 <!-- operations-documentary-10b1-20261212:end -->
+
+
+<!-- operations-documentary-10b3-20261214:begin -->
+## Lot 10B-3 — fixture-only startup code adoption
+
+See [TARGET_ARCHITECTURE.md](../Technical-Reference/TARGET_ARCHITECTURE.md), [LOCAL_VALIDATION.md](../Technical-Reference/LOCAL_VALIDATION.md), [ARCHITECTURE_TO_CODE.md](../Technical-Reference/ARCHITECTURE_TO_CODE.md) and [IMPLEMENTATION_STATUS.md](../Technical-Reference/IMPLEMENTATION_STATUS.md) for exact R11 evidence and local adoption prerequisites. The two admission modules and seven hook files are fixture-only and inactive with historical environment; no production authorization. Read the 10B-3 installation report before claiming adoption or legacy regression. No provider, deployment or maintenance authority is added.
+<!-- operations-documentary-10b3-20261214:end -->
+
+
+<!-- operations-documentary-10c1-20261214:begin -->
+## Operations identity deployment — lot 10C-1
+
+- `../Technical-Reference/TARGET_ARCHITECTURE.md`: D10C-01..08, separate protected PostgreSQL deployment and credential/ACL lifecycle.
+- `../Technical-Reference/LOCAL_VALIDATION.md`: R10C-01..12, all NOT_RUN at full scope.
+- `../Technical-Reference/COMPLETION_DECISIONS.md`: maintenance and uncertainty rules.
+- `../Technical-Reference/ARCHITECTURE_TO_CODE.md`: exact Compose/Prisma/script mapping, next isolated 10C-2 candidate.
+- `../Technical-Reference/IMPLEMENTATION_STATUS.md`: dated 10B-3 R3 adoption and bounded PGlite proof. No production activation, historical profile preserved.
+<!-- operations-documentary-10c1-20261214:end -->

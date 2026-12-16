@@ -140,3 +140,19 @@ All fixtures production-blocked. No actual HTTP/worker integration of these mech
 
 10A Windows report `Kristal_Operations_Lot10A_Result_dd1858974a94.zip`: ROLE_SEPARATION_PRISMA_FIXTURE_PASS_PRODUCTION_BLOCKED, 19 main checks, PostgreSQL 16.13, 517 owner pins before/after; actual Prisma 5.14 service calls, selective API fencing with worker continuing, isolated restore of 78 tables without source ACL. 70.24 seconds. Broad application DML and privileged fixture admin, raw migration SQL, no HTTP startup/worker loop, no full writer inventory or actual deployment isolation. No new runtime changes in 10B-1. D10B-01..06 and R10B-01..10 are design and required tests, not implementation evidence. All R10B checks and full R09B gates remain NOT_RUN; production BLOCKED. Existing profiles unchanged.
 <!-- operations-documentary-10b1-20261212:end -->
+
+
+<!-- operations-documentary-10b3-20261214:begin -->
+## 2026-12-14 — 10B-2 R11 fixture evidence and 10B-3 adoption scope
+
+`Kristal_Operations_Lot10B2_Result_58c2da92d794.zip`, SHA-256 `0752dddef1f4afdefb70eb95f02ecf3a15a8c542056ecf45350b5bbf210e1fa7`: `STARTUP_ADMISSION_FIXTURE_PASS_PRODUCTION_BLOCKED`. 41 PASS, 1 OBSERVED_LIMITATION, 109 harness tests (76 Python, 33 Node), 517 owner pins before/after, 64 pack pins, Node 22.11.0, PostgreSQL 16.13, Prisma 5.14.0. True compiled API/worker, 15 causal refusals, two positive identity probes, two-tenant HTTP mutation, heartbeat/local Outbox, authority-loss closure observed 0.740 s, no automatic regrant, independent manual SQL fence and clean restart refusal; all fixture cleanup PASS. SQL remains connectable before independent fencing. Direct Node executable and Windows Job Object resolved harness ownership; Python cleanup contribution not isolated. Exact qualified files are eligible for 10B-3 inactive-by-default adoption only after the local regression and successful installation report. No PGlite PASS asserted by R11. No production qualification or protected deployment activation; all full owner gates remain NOT_RUN.
+<!-- operations-documentary-10b3-20261214:end -->
+
+
+<!-- operations-documentary-10c1-20261214:begin -->
+## 2026-12-14 — 10B-3 adoption evidence and 10C-1 design
+
+Dated report `Kristal_Operations_Lot10B3_Result_02493ba6ac94.zip` records `FIXTURE_CODE_ADOPTION_PASS_PRODUCTION_BLOCKED`, R3, ADOPTED. 530 initial and 532 final owner references; 15 adopted paths (6 docs, 7 modified code, 2 new code), 13 backed-up originals. Baseline and candidate each 35 unit PASS, 37 integration PASS + one expected native SKIP LOCKED skip, compilation/typecheck/architecture, actual isolated memory PGlite API live/ready 200 and worker heartbeat, cleanup PASS. Candidate 33 admission tests. See EVIDENCE_10C1.json for exact report hashes. The full Koali launcher, actual protected deployment, true witness and all full R09B/R10B gates remain unqualified. Existing deployment not changed.
+
+10A is prior partial evidence: five fixture roles, 19 checks, selective API/worker fencing, 21 permission denials, 78 tables restored without owner/source ACL, broad DML and fixture admin, raw SQL migrations only. 10C-1 is documentary alignment on the actual post-10B3 tree; no new native SQL, Compose or production deployment evidence. All R10C gates NOT_RUN. No new secrets, roles, grants, maintenance commands, migration or runtime activation installed.
+<!-- operations-documentary-10c1-20261214:end -->

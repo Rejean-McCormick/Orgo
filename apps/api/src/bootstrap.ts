@@ -1,3 +1,5 @@
+import { fixtureStage, startAdmission, requireAdmission, profile } from './orgo/platform/runtime-admission';
+import type { Request, Response, NextFunction } from 'express';
 import { requestTelemetry } from './orgo/platform/telemetry';
 import { validateTandemSso } from './orgo/modules/identity/tandem-sso-policy';
 import 'reflect-metadata';
@@ -6,10 +8,18 @@ import { json } from 'express';
 import { AppModule } from './app.module';
 import { Errors } from './orgo/adapters/inbound/http/boundary';
 export async function createApp() {
+  await startAdmission('api');
   validateTandemSso();
+  fixtureStage('nest_create');
   const app = await NestFactory.create(AppModule, {
     bodyParser: false,
     logger: ['error', 'warn'],
+  });
+  if (profile()) app.use((req: Request, res: Response, next: NextFunction) => {
+    if (req.method === 'GET' && req.originalUrl === '/health/live') { next(); return; }
+    void requireAdmission().then(() => next(), () => {
+      res.status(503).json({ok:false,data:null,error:{code:'ADMISSION_UNAVAILABLE',message:'Admission unavailable',details:{}}});
+    });
   });
   app.use(requestTelemetry);
   app.use('/api/v3/ingress/email', json({ limit: '1600kb' }));
@@ -42,6 +52,8 @@ export async function createApp() {
       ],
     });
   app.enableShutdownHooks();
+  fixtureStage('nest_init');
   await app.init();
+  fixtureStage('nest_initialized');
   return app;
 }

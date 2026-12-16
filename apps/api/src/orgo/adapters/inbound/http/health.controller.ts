@@ -1,3 +1,4 @@
+import { requireAdmission, verifyIdentity } from '../../../platform/runtime-admission';
 import { Inject } from '@nestjs/common';
 import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
 import { Database } from '../../../platform/database';
@@ -12,7 +13,9 @@ export class HealthController {
   }
   @Get('ready') async ready() {
     try {
+      await requireAdmission();
       await this.db.$queryRaw`SELECT 1`;
+      await verifyIdentity(this.db);
       return { status: 'ready' };
     } catch (error) {
       if (process.env.ORGO_KOALI_FAILURE_DIAGNOSTICS === '1') {

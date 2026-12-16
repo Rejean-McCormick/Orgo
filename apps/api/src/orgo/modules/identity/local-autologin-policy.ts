@@ -7,6 +7,7 @@ export function localAutoLoginAllowed(
   env: Record<string, string | undefined>,
   remoteAddress: string | undefined,
 ): boolean {
+  if (env.ORGO_ADMISSION_PROFILE !== undefined || Object.keys(env).some(k => k.startsWith('ORGO_ADMISSION_'))) return false;
   if (env.ORGO_LOCAL_AUTO_LOGIN !== 'true' || env.NODE_ENV === 'production')
     return false;
   const publicUrl = env.ORGO_PUBLIC_URL?.trim();
