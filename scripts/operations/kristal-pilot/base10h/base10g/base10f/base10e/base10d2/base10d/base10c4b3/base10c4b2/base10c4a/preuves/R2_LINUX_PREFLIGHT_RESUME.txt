@@ -1,0 +1,12 @@
+COMPOSE_CONVERGENCE_PREFLIGHT_PASS_NATIVE_NOT_RUN
+pack_integrity: PASS
+base10c3_integrity: PASS
+base10c2_integrity: PASS
+owner_pins_before: PASS
+base10c2_harness: PASS
+base10c3_harness: PASS
+harness_tests: PASS
+compose_template: PASS
+stage: PASS
+staging_cleanup: PASS
+owner_pins_after: PASS

@@ -1,0 +1,15 @@
+{
+  "scope": "local multi-process fixture only, not deployed owner scope",
+  "gates": {
+    "R10E-01":{"requirement":"Exact durable authority inventory and explicit provisioning","fixture":["stage_exact_adopted_runtime","test_missing_authority_does_not_recreate"],"owner":"NOT_RUN_FULL_OWNER_SCOPE"},
+    "R10E-02":{"requirement":"Authenticated and fresh committed witness binding","fixture":["test_witness_integrity_and_wrong_response_key"],"owner":"NOT_RUN_FULL_OWNER_SCOPE"},
+    "R10E-03":{"requirement":"Interruption at each commit boundary, no implicit repair","fixture":["test_crash_before_intent","test_crash_after_intent","test_crash_after_sqlite","test_crash_after_witness"],"owner":"NOT_RUN_FULL_OWNER_SCOPE"},
+    "R10E-04":{"requirement":"Rollback and corruption detection with independent witness","fixture":["test_authority_rollback_detected","test_witness_rollback_detected","test_authority_tamper","test_joint_rollback_limitation"],"owner":"NOT_RUN_FULL_OWNER_SCOPE"},
+    "R10E-05":{"requirement":"Durable nonce and one-use maintenance purposes","fixture":["test_maintenance_consumption_restart_and_exact_nonce","test_activation_and_binding_refusals"],"owner":"NOT_RUN_FULL_OWNER_SCOPE"},
+    "R10E-06":{"requirement":"Actual signed protocol, real API and Worker, no restart after drain","fixture":["test_draining_and_exact_freeze","graceful_native","test_native_adapter_drain_and_capture"],"owner":"NOT_RUN_FULL_OWNER_SCOPE"},
+    "R10E-07":{"requirement":"Witness loss, no clean attestation, independently verified SQL fencing","fixture":["test_witness_loss_and_latched_runtime","test_quarantine_is_terminal","emergency_native"],"owner":"NOT_RUN_FULL_OWNER_SCOPE"},
+    "R10E-08":{"requirement":"Anchor capture eligibility and keep successor closed","fixture":["test_closed_successor_and_one_use_approval","native_with_durable_authority"],"owner":"NOT_RUN_FULL_OWNER_SCOPE"},
+    "R10E-09":{"requirement":"Exact owner pins and cleanup","fixture":["owner_pins_before","owner_pins_after","staging_cleanup","child_cleanup"],"owner":"NOT_RUN_FULL_OWNER_SCOPE"},
+    "R10E-10":{"requirement":"Physical witness independence, autonomous enforcement, external identity/effect reconciliation, real credential protection, Kristal publication","fixture":[],"owner":"NOT_RUN_FULL_OWNER_SCOPE"}
+  }
+}

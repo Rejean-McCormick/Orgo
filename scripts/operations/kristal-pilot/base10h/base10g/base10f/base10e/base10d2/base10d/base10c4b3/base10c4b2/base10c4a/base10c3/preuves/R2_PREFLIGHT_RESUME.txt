@@ -1,0 +1,7 @@
+SCOPED_FENCING_PREFLIGHT_PASS_NATIVE_NOT_RUN
+pack_integrity: PASS
+base10c2_integrity: PASS
+owner_pins_before: PASS
+base_harness: PASS
+harness_tests: PASS
+owner_pins_after: PASS

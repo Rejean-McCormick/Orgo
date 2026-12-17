@@ -1,3 +1,4 @@
+import { classroomAuthLimit, classroomAccountBucket } from '../../../modules/identity/classroom-auth-policy';
 import { IdentityAdmin } from '../../../modules/identity/identity-admin.service';
 import { Inject } from '@nestjs/common';
 import { Body, Controller, Get, Post, Req, Res } from '@nestjs/common';
@@ -43,7 +44,9 @@ export class AuthController {
         .strict(),
       raw,
     );
-    await this.admin.throttle(`login:${req.ip ?? 'unknown'}`, 10, 60);
+    const ip=req.ip??'unknown',limit=classroomAuthLimit();
+    await this.admin.throttle(`${limit>10?"login-classroom":"login"}:${ip}`,limit,60);
+    if(limit>10)await this.admin.throttle(classroomAccountBucket(ip,input.organization,input.email),5,60);
     if (!localLoginAllowed(input.organization, input.email))
       throw new DomainError('SSO_REQUIRED', 'Sign in with the shared identity provider for this organization', 403);
     const result = await this.identity.login(

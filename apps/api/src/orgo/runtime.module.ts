@@ -1,3 +1,4 @@
+import { EducationService } from './modules/education/education.service';
 import { EvidenceService } from './modules/work/evidence.service';
 import { ProcessManager } from './modules/orchestration/process-manager.service';
 import { DomainManagement } from './modules/domains/domain-management.service';
@@ -23,6 +24,7 @@ import { InteractionKernelModule } from './modules/interaction-kernel/interactio
   ],
   providers: [
     EvidenceService,
+    EducationService,
     DomainManagement,
     DomainsService,
     InsightsService,
@@ -31,6 +33,7 @@ import { InteractionKernelModule } from './modules/interaction-kernel/interactio
   ],
   exports: [
     EvidenceService,
+    EducationService,
     DomainManagement,
     PlatformModule,
     WorkModule,

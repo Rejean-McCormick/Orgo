@@ -1,0 +1,2 @@
+# Kristal Operations 10C-4A
+Voir DESIGN_10C4A.md. Qualification isolée, sans adoption. Exécuter `py -3 -B qualify.py` sur Windows après démarrage de Docker Desktop. Par défaut les références sont vérifiées sous C:\mycode. Options `--workspace`, `--out` et `--preflight`. La préqualification n'exécute ni Docker ni Prisma natif. Le fichier Compose est exclusivement une fixture pilotée par qualify.py, pas une recette de production.

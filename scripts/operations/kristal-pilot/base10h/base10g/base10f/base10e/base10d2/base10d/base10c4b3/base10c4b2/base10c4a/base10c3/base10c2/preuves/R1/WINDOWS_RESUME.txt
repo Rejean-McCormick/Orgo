@@ -1,0 +1,27 @@
+BLOCKED_OR_INCOMPLETE
+pack_integrity: PASS
+owner_pins_before: PASS
+harness_tests: PASS
+stage: PASS
+prisma_reviewed_pair: PASS
+installed_cli: PASS
+provision_closed: PASS
+prisma_migrate_deploy: PASS
+migration_history: PASS
+migrate_rerun: PASS
+history_unchanged: PASS
+source_catalog: PASS
+source_acl: PASS
+future_objects_closed: PASS
+migration_fenced: PASS
+seed_fixture: PASS
+seed_permission_refusals: PASS
+owner_seed: PASS
+seed_persisted: PASS
+seed_fenced: PASS
+permission_refusals: PASS
+credential_separation: FAIL
+child_cleanup: PASS
+dependency_links_cleanup: PASS
+staging_cleanup: PASS
+owner_pins_after: PASS

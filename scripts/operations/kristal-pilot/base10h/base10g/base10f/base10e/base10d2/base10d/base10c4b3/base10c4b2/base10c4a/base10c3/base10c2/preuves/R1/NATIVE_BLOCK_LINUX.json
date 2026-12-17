@@ -1,0 +1,77 @@
+{
+  "format": "operations-lot10c2/1",
+  "status": "BLOCKED_OR_INCOMPLETE",
+  "started_at": "2026-12-15T14:57:15Z",
+  "checks": {
+    "pack_integrity": {
+      "verdict": "PASS",
+      "evidence": 32
+    },
+    "owner_pins_before": {
+      "verdict": "PASS",
+      "evidence": 532
+    },
+    "harness_tests": {
+      "verdict": "PASS",
+      "evidence": 12
+    },
+    "stage": {
+      "verdict": "PASS",
+      "evidence": {
+        "migrations": 2,
+        "tables": 78,
+        "types": 40,
+        "sequences": 3,
+        "functions": 5
+      }
+    },
+    "dependency_links_cleanup": {
+      "verdict": "PASS",
+      "evidence": {
+        "count": 0,
+        "errors": []
+      }
+    },
+    "staging_cleanup": {
+      "verdict": "PASS"
+    },
+    "owner_pins_after": {
+      "verdict": "PASS",
+      "evidence": 532
+    }
+  },
+  "full_gates": {
+    "R10C-01": "NOT_RUN",
+    "R10C-02": "NOT_RUN",
+    "R10C-03": "NOT_RUN",
+    "R10C-04": "NOT_RUN",
+    "R10C-05": "NOT_RUN",
+    "R10C-06": "NOT_RUN",
+    "R10C-07": "NOT_RUN",
+    "R10C-08": "NOT_RUN",
+    "R10C-09": "NOT_RUN",
+    "R10C-10": "NOT_RUN",
+    "R10C-11": "NOT_RUN",
+    "R10C-12": "NOT_RUN"
+  },
+  "limits": [
+    "fixture only; wide DML not minimum ACL; no full protected admission, witness or scoped executor",
+    "no production secrets isolation, Compose or real provider tests",
+    "seed entrypoint not fenced by broad DML alone; no claim that direct seed with API role is denied",
+    "no graceful drain, no actual HTTP/worker startup, no Kristal roundtrip; restore remains closed"
+  ],
+  "node_runtime": {
+    "version": "v22.16.0",
+    "executable_kind": "other",
+    "launcher_kind": "other",
+    "launcher_pid_matches": true,
+    "direct_pid_matches": true,
+    "launcher_is_direct_file": true
+  },
+  "error": {
+    "kind": "ValueError",
+    "reason": "installed dependencies absent"
+  },
+  "elapsed_seconds": 2.274,
+  "ended_at": "2026-12-15T14:57:17Z"
+}

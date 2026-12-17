@@ -588,6 +588,12 @@ function Login({
         )
         .then((r) => {
           client.token = r.token;
+          let destination:string|null=null;
+          try{destination=sessionStorage.getItem('orgo.education.return');sessionStorage.removeItem('orgo.education.return');}catch{/* Standard SSO must also work without browser storage. */}
+          if(window.location.pathname==='/sso'&&(destination==='prepare'||!!destination&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(destination))){
+            window.location.replace('/education-session'+(destination==='prepare'?'':'#session='+destination));
+            return;
+          }
           onLogin(r.context);
         })
         .catch((e) => setError(e.message))

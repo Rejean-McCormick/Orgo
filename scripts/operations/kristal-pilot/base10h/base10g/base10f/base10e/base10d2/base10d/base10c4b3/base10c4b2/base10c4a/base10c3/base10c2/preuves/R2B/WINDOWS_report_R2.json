@@ -1,0 +1,53 @@
+{
+  "format": "operations-lot10c2/1",
+  "revision": "R2",
+  "status": "BLOCKED_OR_INCOMPLETE",
+  "started_at": "2026-12-15T16:18:26Z",
+  "checks": {
+    "pack_integrity": {
+      "verdict": "PASS",
+      "evidence": 40
+    },
+    "owner_pins_before": {
+      "verdict": "FAIL",
+      "error": {
+        "kind": "ProbeFailure",
+        "reason": "owner_pins_divergent",
+        "paths": [
+          "Kristal/Arketype/arketype/README.md",
+          "Orgo/Orgo/docs/README.md"
+        ]
+      }
+    }
+  },
+  "full_gates": {
+    "R10C-01": "NOT_RUN",
+    "R10C-02": "NOT_RUN",
+    "R10C-03": "NOT_RUN",
+    "R10C-04": "NOT_RUN",
+    "R10C-05": "NOT_RUN",
+    "R10C-06": "NOT_RUN",
+    "R10C-07": "NOT_RUN",
+    "R10C-08": "NOT_RUN",
+    "R10C-09": "NOT_RUN",
+    "R10C-10": "NOT_RUN",
+    "R10C-11": "NOT_RUN",
+    "R10C-12": "NOT_RUN"
+  },
+  "limits": [
+    "fixture only; wide DML not minimum ACL; no full protected admission, witness or scoped executor",
+    "no production secrets isolation, Compose or real provider tests",
+    "seed entrypoint not fenced by broad DML alone; no claim that direct seed with API role is denied",
+    "no graceful drain, no actual HTTP/worker startup, no Kristal roundtrip; restore remains closed"
+  ],
+  "error": {
+    "kind": "ProbeFailure",
+    "reason": "owner_pins_divergent",
+    "paths": [
+      "Kristal/Arketype/arketype/README.md",
+      "Orgo/Orgo/docs/README.md"
+    ]
+  },
+  "elapsed_seconds": 0.361,
+  "ended_at": "2026-12-15T16:18:26Z"
+}

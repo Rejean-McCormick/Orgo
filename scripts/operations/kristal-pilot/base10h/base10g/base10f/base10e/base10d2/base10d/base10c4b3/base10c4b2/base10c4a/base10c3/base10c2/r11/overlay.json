@@ -1,0 +1,38 @@
+{
+  "apps/api/src/bootstrap.ts": {
+    "old": "602051d537b1ed3ea898c487c6fc8d20192702ba5b6271899b82aab741bdf553",
+    "new": "735872c6693398c7e5396fafe2eb8683f59d68c513b718490116a73d3b7ca6b6"
+  },
+  "apps/api/src/main.ts": {
+    "old": "49870ecd5f6292b2e6e2a2699478325924b274c4d4f211609a3b7530a0fb20f4",
+    "new": "eca83b2fd6f196b3458420396538a6ffc87d4f27d5275dc47b5f7252c44b1fc0"
+  },
+  "apps/api/src/worker.ts": {
+    "old": "9386e3ef299f6552fc8311d55104e20bf9c5114cdaefbead2de67b050d0feae6",
+    "new": "385616d9983488d44a52012f6a6f1f073b3f1ebcc78ea90e921e716f9717122b"
+  },
+  "apps/api/src/orgo/platform/database.ts": {
+    "old": "8d90e2811cc8352810ee8527f5f50dda872b66ce80d19d6821beaee547bce9f5",
+    "new": "b86a7945758bb46941572dd99cad9513cc6253f508bcee6ab19264458e338007"
+  },
+  "apps/api/src/orgo/adapters/inbound/http/health.controller.ts": {
+    "old": "123d15fa12863a20c2e1d78c932d3ece6cdb4e3894c89c6b031695a4ca2a49c1",
+    "new": "93fe187374370927cfea7afca213f054f3e48ac5cf2dc7ae8bdfd5b107721c45"
+  },
+  "apps/api/src/orgo/modules/identity/local-autologin-policy.ts": {
+    "old": "d11a6775568bb7e6546e8413722abb8f7534f594d740ce47a71e760fdc761265",
+    "new": "60a88cc3ec4ea7dd8f59dff32d9cc64433d054318b3b457b7dc8a5244cb5edaa"
+  },
+  "apps/api/src/orgo/platform/outbox/worker.service.ts": {
+    "old": "05ba8cfb48febcffb7760a6e22a2a26ed46952dc22d05849267e85d9bae11744",
+    "new": "bb98b8935bd6e059137872f73cc540d31209cbb4a3e952fdb6a3ec229d923f2b"
+  },
+  "apps/api/src/orgo/platform/admission.ts": {
+    "old": null,
+    "new": "857597d16f79ee336eb9bd77485a618631a193980f595c7b9fff9c9d6129c33c"
+  },
+  "apps/api/src/orgo/platform/runtime-admission.ts": {
+    "old": null,
+    "new": "6cfaea8296d0ca90c802789d0c679c1bf44c4210e394f72c82d0c3524d6ce32d"
+  }
+}

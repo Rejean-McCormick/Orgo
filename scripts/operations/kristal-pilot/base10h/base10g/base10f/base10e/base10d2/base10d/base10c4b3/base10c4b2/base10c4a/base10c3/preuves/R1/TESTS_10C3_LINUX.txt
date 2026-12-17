@@ -1,0 +1,17 @@
+test_bad_uuid (test_fence.Tests.test_bad_uuid) ... ok
+test_call (test_fence.Tests.test_call) ... ok
+test_commit_boundary (test_fence.Tests.test_commit_boundary) ... ok
+test_empty_refused (test_fence.Tests.test_empty_refused) ... ok
+test_foreign_and_topology_checks (test_fence.Tests.test_foreign_and_topology_checks) ... ok
+test_generation_range (test_fence.Tests.test_generation_range) ... ok
+test_generation_type (test_fence.Tests.test_generation_type) ... ok
+test_newline_refused (test_fence.Tests.test_newline_refused) ... ok
+test_no_dynamic_sql (test_fence.Tests.test_no_dynamic_sql) ... ok
+test_quote_refused (test_fence.Tests.test_quote_refused) ... ok
+test_security_definer_boundary (test_fence.Tests.test_security_definer_boundary) ... ok
+test_static_role_branches (test_fence.Tests.test_static_role_branches) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.001s
+
+OK

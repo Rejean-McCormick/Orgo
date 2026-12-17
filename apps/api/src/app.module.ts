@@ -1,3 +1,4 @@
+import { EducationController } from './orgo/adapters/inbound/http/education.controller';
 import { SsoController } from './orgo/adapters/inbound/http/sso.controller';
 import { ProductOperationsController } from './orgo/adapters/inbound/http/product-operations.controller';
 import { CompletionController } from './orgo/adapters/inbound/http/completion.controller';
@@ -24,6 +25,7 @@ import { HealthController } from './orgo/adapters/inbound/http/health.controller
     RoutingController,
     AuthController,
     WorkController,
+    EducationController,
     ProcessController,
     OperationsController,
     AdminController,

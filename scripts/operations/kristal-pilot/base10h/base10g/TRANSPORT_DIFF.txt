@@ -1,0 +1,31 @@
+--- 10F R3K conservation.py
++++ 10G secure_conservation.py
+@@ -19,12 +19,24 @@
+     expected={'binding':binding,'artifact_id':aid,'artifact':art['logical_commitment'],'state':state['logical_commitment'],'versions':versions}
+     archive=w/'recovery.zip';report=archive_verified(root,archive)
+     need(report['status']=='VERIFIED_FILE_CONTENTS_AND_RELATIVE_PATHS','manager_archive')
+-    imported=w/'imported';imported.mkdir();restored=import_local(archive,imported);need(len(restored)==1,'manager_import')
+-    # Destroy original authoring workspace before reconstruction to prove independence.
+-    shutil.rmtree(root)
++    # Capture trusted expectations BEFORE the encrypted object exists.
++    need(0<archive.stat().st_size<=ENVELOPE_LIMIT,'secure_archive_size')
++    original=archive.read_bytes();original_hash=sha(original);original_size=len(original)
++    scope={'binding':binding,'artifact':expected['artifact'],'state':expected['state'],'versions':versions}
++    recovered,security=protect(AEAD,w/'published',original,scope)
++    # Remove original archive and authoring workspace BEFORE import. Only the
++    # authenticated, rotated ciphertext readback is materialized for Manager.
++    archive.unlink();shutil.rmtree(root)
++    need(not archive.exists() and not root.exists(),'original_plaintext_removed')
++    decrypted=w/'decrypted-for-import.zip'
++    put(decrypted,recovered);need(sha(decrypted.read_bytes())==original_hash,'decrypted_archive_integrity')
++    imported=w/'imported';imported.mkdir()
++    restored=import_local(decrypted,imported);need(len(restored)==1,'manager_import')
++    decrypted.unlink()
++    need(not decrypted.exists(),'decrypted_archive_removed')
+     rebuilt=decode(restored[0],expected);need(rebuilt==blobs,'decoded_bytes')
+     ev=run_cli([sys.executable,'-B','-m','kristaldiag','conform',str(restored[0]/'build/v9'),'--control-dir',str(w/'diag-control'),'--profile','V9-Materializer','--json'],env,'diag_v9')
+     diag=json.loads(ev)
+     need(diag['verdict']=='PASS' and diag['profile']=='V9-Materializer' and diag['counts']=={'PASS':15} and len({x['id'] for x in diag['levels']})==15,'diag_profile')
+     diag={'profile':diag['profile'],'counts':diag['counts'],'levels':[{k:x[k] for k in ('id','verdict')} for x in diag['levels']]}
+-    return rebuilt,expected,restored[0],{'archive_bytes':archive.stat().st_size,'archive_sha256':sha(archive.read_bytes()),'members':len(rebuilt),'reconstructed_bytes':sum(map(len,rebuilt.values())),'manager_verified':True,'diag':diag}
++    return rebuilt,expected,restored[0],{'archive_bytes':original_size,'archive_sha256':original_hash,'members':len(rebuilt),'reconstructed_bytes':sum(map(len,rebuilt.values())),'manager_verified':True,'diag':diag,'security':security,'original_archive_and_authoring_removed_before_import':True,'restoration_input':'AUTHENTICATED_ROTATED_PUBLICATION'}

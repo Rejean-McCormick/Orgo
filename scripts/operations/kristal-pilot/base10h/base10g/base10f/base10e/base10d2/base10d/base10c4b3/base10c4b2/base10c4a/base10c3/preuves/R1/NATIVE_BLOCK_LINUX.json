@@ -1,0 +1,67 @@
+{
+  "format": "operations-lot10c3/1",
+  "revision": "R1",
+  "status": "BLOCKED_OR_INCOMPLETE",
+  "started_at": "2026-12-15T17:57:32Z",
+  "checks": {
+    "pack_integrity": {
+      "verdict": "PASS",
+      "evidence": 60
+    },
+    "base10c2_integrity": {
+      "verdict": "PASS",
+      "evidence": 51
+    },
+    "owner_pins_before": {
+      "verdict": "PASS",
+      "evidence": 532
+    },
+    "base_harness": {
+      "verdict": "PASS",
+      "evidence": 24
+    },
+    "harness_tests": {
+      "verdict": "PASS",
+      "evidence": 12
+    },
+    "docker_cli": {
+      "verdict": "FAIL",
+      "error": {
+        "kind": "ValueError",
+        "reason": "Docker CLI absent"
+      }
+    },
+    "owner_pins_after": {
+      "verdict": "PASS",
+      "evidence": 532
+    }
+  },
+  "full_gates": {
+    "R10C-01": "NOT_RUN",
+    "R10C-02": "NOT_RUN",
+    "R10C-03": "NOT_RUN",
+    "R10C-04": "NOT_RUN",
+    "R10C-05": "NOT_RUN",
+    "R10C-06": "NOT_RUN",
+    "R10C-07": "NOT_RUN",
+    "R10C-08": "NOT_RUN",
+    "R10C-09": "NOT_RUN",
+    "R10C-10": "NOT_RUN",
+    "R10C-11": "NOT_RUN",
+    "R10C-12": "NOT_RUN"
+  },
+  "limits": [
+    "synthetic SQL fixture, no real API/Worker/Prisma services in this lot",
+    "administrator is trusted publisher; real witness, signed authority, anti-rollback and physical isolation not implemented",
+    "NOLOGIN is cluster-wide; dedicated identities required; no absolute race-free fencing or drain claim",
+    "SECURITY DEFINER owner trusted; underlying CREATEROLE and pg_signal_backend are broader capabilities",
+    "audit transactional and local; requester can withhold commit; no autonomous enforcement or durable external journal",
+    "10C2 R2B PASS supplied as console transcript only; detailed native ZIP not available"
+  ],
+  "error": {
+    "kind": "ValueError",
+    "reason": "Docker CLI absent"
+  },
+  "elapsed_seconds": 4.064,
+  "ended_at": "2026-12-15T17:57:36Z"
+}

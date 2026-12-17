@@ -1,0 +1,19 @@
+BLOCKED_OR_INCOMPLETE
+pack_integrity: PASS
+base10c2_integrity: PASS
+owner_pins_before: PASS
+base_harness: PASS
+harness_tests: PASS
+docker_cli: PASS
+scram_configuration: PASS
+setup: PASS
+effective_privileges: PASS
+authority_refusals: PASS
+held_sessions: PASS
+raw_signal_refused: PASS
+rollback_and_uncommitted_finish: PASS
+api_close_committed: PASS
+interruption_state: PASS
+api_finish: FAIL
+fixture_client_cleanup: PASS
+owner_pins_after: PASS

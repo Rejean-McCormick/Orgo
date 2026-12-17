@@ -1,0 +1,42 @@
+{
+  "apps/api/prisma/protected-seed.ts": {
+    "old": null,
+    "new": "9cf9d17a3500a2bfc617bd67a303bddf4fa15ac6804b67c521a2d8b4fe8e556c"
+  },
+  "apps/api/prisma/seed-core.ts": {
+    "old": null,
+    "new": "69145556da1d4271fd49c1f3c590562a43490f16f4c8a2afd7c9f4b71a67ec96"
+  },
+  "apps/api/prisma/seed.ts": {
+    "old": "668190c5914507b0364f1723a7ded98d7546587b3c1497b7516040a63209614f",
+    "new": "c4d45f84285e65fb3594195aeff185d13a2b0c9b0906f9cf42db92aa539af7a8"
+  },
+  "apps/api/src/main.ts": {
+    "old": "eca83b2fd6f196b3458420396538a6ffc87d4f27d5275dc47b5f7252c44b1fc0",
+    "new": "e8bc75a8e75ad59f5f428dca43d0ce49d52998837ae4c05fd2075814371795a9"
+  },
+  "apps/api/src/orgo/platform/protected-protocol.ts": {
+    "old": null,
+    "new": "ba2127e730eb058f8a41c09cca1feae30745c53d4d06871b5f6f680e8d4b4b7a"
+  },
+  "apps/api/src/orgo/platform/protected-runtime.ts": {
+    "old": null,
+    "new": "4953b3673cc5deb7015cbef756338d7987dc1e342e1704ed6e2c365b5ffa1fc7"
+  },
+  "apps/api/src/orgo/platform/runtime-admission.ts": {
+    "old": "6cfaea8296d0ca90c802789d0c679c1bf44c4210e394f72c82d0c3524d6ce32d",
+    "new": "96f9ab7edf051e32031459c5675d9f9de435b5ea4a2112266a144009f162b39f"
+  },
+  "apps/api/src/protected-api.ts": {
+    "old": null,
+    "new": "2de1075b305fb4bd7b9c9440d174454f3ddaf1495bab1d458c81dbdd8af81325"
+  },
+  "apps/api/src/protected-migrate.ts": {
+    "old": null,
+    "new": "e3da593b2b96e7eb47789116203b789592147f715b3e9c7a6c4617c3fa4ed23e"
+  },
+  "apps/api/src/protected-worker.ts": {
+    "old": null,
+    "new": "14bd116a447b99eb3322db95eea337d469e8926b2e6269a62c59ef20e38af007"
+  }
+}

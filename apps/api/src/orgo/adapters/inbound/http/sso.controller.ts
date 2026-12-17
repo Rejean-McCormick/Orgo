@@ -1,3 +1,4 @@
+import { classroomAuthLimit } from '../../../modules/identity/classroom-auth-policy';
 import {
   Body,
   Controller,
@@ -72,7 +73,8 @@ export class SsoController {
       z.object({ organization: z.string().min(1).max(100) }).strict(),
       raw,
     );
-    await this.admin.throttle(`sso:${req.ip ?? 'unknown'}`, 10);
+    const limit=classroomAuthLimit();
+    await this.admin.throttle(`${limit>10?'sso-classroom':'sso'}:${req.ip ?? 'unknown'}`,limit);
     const result = await this.oidc.start(input.organization);
     const secureCookie = secureSsoCookie();
     res.cookie('orgo_sso', result.browser, {
@@ -89,7 +91,8 @@ export class SsoController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    await this.admin.throttle(`sso-complete:${req.ip ?? 'unknown'}`, 10);
+    const limit=classroomAuthLimit();
+    await this.admin.throttle(`${limit>10?'sso-complete-classroom':'sso-complete'}:${req.ip ?? 'unknown'}`,limit);
     const input = parse(
       z
         .object({

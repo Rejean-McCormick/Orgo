@@ -1,0 +1,8 @@
+BLOCKED_OR_INCOMPLETE
+pack_integrity: PASS
+base10c2_integrity: PASS
+owner_pins_before: PASS
+base_harness: PASS
+harness_tests: PASS
+docker_cli: FAIL
+owner_pins_after: PASS

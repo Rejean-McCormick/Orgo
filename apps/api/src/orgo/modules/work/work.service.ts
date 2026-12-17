@@ -1,3 +1,4 @@
+import { educationContextId, educationMetadata, guardEducationWork } from './education-boundary';
 import { Inject } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
 import { Prisma, Task, Case } from '@prisma/client';
@@ -189,6 +190,7 @@ export class WorkService {
     if (input.visibility === 'RESTRICTED')
       this.assertAccess(ctx, input, 'work:restricted');
     const { source, metadata, ...fields } = input;
+    educationMetadata(ctx, metadata);
     const row = await tx.case.create({
       data: {
         ...fields,
@@ -260,6 +262,7 @@ export class WorkService {
     if (input.case_id) {
       await lock(tx, `case:${ctx.organizationId}:${input.case_id}`);
       const parent = await this.getCase(ctx, input.case_id, tx);
+      guardEducationWork(ctx, parent);
       if (
         parent.access_scope_type !== (input.access_scope_type ?? null) ||
         parent.access_scope_reference !== (input.access_scope_reference ?? null)
@@ -291,6 +294,7 @@ export class WorkService {
       (defaults.success ? defaults.data.default_seconds : undefined);
     const { reactivity_seconds, metadata, ...fields } = input;
     const normalizedMetadata = normalizeTaskMetadata(metadata);
+    educationMetadata(ctx, normalizedMetadata);
     const row = await tx.task.create({
       data: {
         ...fields,
@@ -302,7 +306,7 @@ export class WorkService {
           (defaults.success ? defaults.data.priority : undefined) ??
           'MEDIUM',
         escalation_level: 0,
-        reactivity_deadline_at: seconds
+        reactivity_deadline_at: seconds && !educationContextId(ctx)
           ? new Date(Date.now() + seconds * 1000)
           : null,
         metadata: cleanMetadata(normalizedMetadata),
@@ -372,6 +376,7 @@ export class WorkService {
     this.requireAny(ctx, 'work:write');
     const row = await this.getTask(ctx, id, tx);
     this.assertAccess(ctx, row, 'work:write');
+    guardEducationWork(ctx, row);
     const status = parse(taskStatus, next);
     transition('task', row.status, status);
     const changed = await tx.task.updateMany({
@@ -413,6 +418,7 @@ export class WorkService {
     await lock(tx, `case:${ctx.organizationId}:${id}`);
     const row = await this.getCase(ctx, id, tx);
     this.assertAccess(ctx, row, 'work:write');
+    guardEducationWork(ctx, row);
     const status = parse(caseStatus, next);
     transition('case', row.status, status);
     const changed = await tx.case.updateMany({
@@ -436,6 +442,7 @@ export class WorkService {
     const input = parse(assignmentInput, raw);
     const current = await this.getTask(ctx, id, tx);
     this.assertAccess(ctx, current, 'work:assign');
+    guardEducationWork(ctx, current);
     if (terminalTask(current.status))
       throw new DomainError('TASK_TERMINAL', 'Cannot assign closed work', 409);
     await this.validateOwners(ctx, input, tx);
@@ -472,12 +479,14 @@ export class WorkService {
     this.requireAny(ctx, 'work:write');
     const row = await this.getTask(ctx, id, tx);
     this.assertAccess(ctx, row, 'work:write');
+    guardEducationWork(ctx, row);
     if (terminalTask(row.status))
       throw new DomainError(
         'TASK_TERMINAL',
         'Closed work cannot be edited',
         409,
       );
+    if (data.metadata) educationMetadata(ctx, data.metadata);
     const normalizedMetadata = data.metadata ? normalizeTaskMetadata(data.metadata) : undefined;
     const result = await tx.task.updateMany({
       where: { id, organization_id: ctx.organizationId, revision },
@@ -517,6 +526,7 @@ export class WorkService {
     this.requireAny(ctx, 'work:comment');
     const row = await this.getTask(ctx, id, tx);
     this.assertAccess(ctx, row, 'work:comment');
+    guardEducationWork(ctx, row);
     const comment = await tx.taskComment.create({
       data: {
         task_id: id,
@@ -534,6 +544,7 @@ export class WorkService {
     this.requireAny(ctx, 'work:write');
     const row = await this.getTask(ctx, id, tx);
     this.assertAccess(ctx, row, 'work:write');
+    guardEducationWork(ctx, row);
     const code = parse(label, value);
     await lock(tx, `label:${ctx.organizationId}:${id}:${code}`);
     const definition = await tx.labelDefinition.upsert({
@@ -589,6 +600,7 @@ export class WorkService {
     );
     const row = await this.getCase(ctx, id, tx);
     this.assertAccess(ctx, row, 'work:write');
+    guardEducationWork(ctx, row);
     if (row.status === 'archived')
       throw new DomainError(
         'CASE_ARCHIVED',
@@ -596,6 +608,7 @@ export class WorkService {
         409,
       );
     const { revision, ...fields } = input;
+    if (fields.metadata) educationMetadata(ctx, fields.metadata);
     const result = await tx.case.updateMany({
       where: { id, organization_id: ctx.organizationId, revision },
       data: {
@@ -627,6 +640,7 @@ export class WorkService {
     );
     const row = await this.getTask(ctx, id, tx);
     this.assertAccess(ctx, row, 'work:write');
+    guardEducationWork(ctx, row);
     if (terminalTask(row.status))
       throw new DomainError(
         'TASK_TERMINAL',
@@ -640,6 +654,7 @@ export class WorkService {
       await lock(tx, `case:${ctx.organizationId}:${parent.id}`);
       const current = await this.getCase(ctx, parent.id, tx);
       this.assertAccess(ctx, current, 'work:write');
+      guardEducationWork(ctx, current);
       if (current.status === 'archived')
         throw new DomainError(
           'CASE_ARCHIVED',

@@ -1,0 +1,7 @@
+PROVISIONING_PREFLIGHT_PASS_NATIVE_NOT_RUN
+pack_integrity: PASS
+owner_pins_before: PASS
+harness_tests: PASS
+stage: PASS
+staging_cleanup: PASS
+owner_pins_after: PASS

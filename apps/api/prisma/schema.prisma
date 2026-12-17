@@ -367,6 +367,7 @@ enum EmailArchiveSourceType {
 // -----------------------------------------------------------------------------
 
 model Organization {
+  tandem_education_sessions TandemEducationSession[]
   signals Signal[]
   idempotency_records IdempotencyRecord[]
   work_events WorkEvent[]
@@ -452,6 +453,7 @@ model OrganizationProfile {
 // -----------------------------------------------------------------------------
 
 model UserAccount {
+  taught_education_sessions TandemEducationSession[]
   id              String            @id @default(uuid()) @db.Uuid
   organization_id String            @db.Uuid
   email           String
@@ -1363,6 +1365,7 @@ model SystemMetricSnapshot {
 // -----------------------------------------------------------------------------
 
 model Case {
+  tandem_education_session TandemEducationSession?
   access_scope_type String?
   access_scope_reference String?
 
@@ -2156,5 +2159,28 @@ model OidcAttempt {
   expires_at DateTime @db.Timestamptz(6)
   consumed_at DateTime? @db.Timestamptz(6)
   @@map("oidc_attempts")
+  @@schema("public")
+}
+
+// Education-owned extension; Case/Task lifecycle remains Work-owned.
+model TandemEducationSession {
+  id              String @id @default(uuid()) @db.Uuid
+  organization_id String @db.Uuid
+  teacher_id      String @db.Uuid
+  world_id        String @db.Uuid
+  release_id      String @db.Uuid
+  case_id         String? @unique @db.Uuid
+  status          String
+  revision        Int @default(0)
+  plan_hash       String
+  plan            Json @db.JsonB
+  state           Json @db.JsonB
+  created_at      DateTime @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime @updatedAt @db.Timestamptz(6)
+  organization    Organization @relation(fields: [organization_id], references: [id])
+  teacher         UserAccount @relation(fields: [teacher_id], references: [id])
+  work_case       Case? @relation(fields: [case_id], references: [id])
+  @@index([organization_id, teacher_id])
+  @@map("tandem_education_sessions")
   @@schema("public")
 }

@@ -1,0 +1,30 @@
+{
+  "archive_name": "Kristal_10F_Convergence_KSM_20261216_184609.zip",
+  "archive_sha256": "fe69b261178850a69979622ca1b904fb77a2921969264833c99e696908abd260",
+  "changes": {
+    "Orgo/Orgo/apps/api/src/orgo/integrations/interaction-kernel/http-bridge.ts": {
+      "new": "f203161d087b4f5935fde23662216cdcdb998d1c8b88debf0af265866fc9be1e",
+      "old": "0fad11f9d31a8401883b7dce4722d6bc695ed8e7128c426624a1eb9a8862e030"
+    },
+    "Orgo/Orgo/apps/api/src/orgo/integrations/konnaxion/konnaxion.adapter.ts": {
+      "new": "62901bdb3770ca49bbe5e5b1dd66d519f7c1fe5aab500de814cbe8f840efb5da",
+      "old": "f34634d376cf61640eda10c7d7a234ee9571ecb5b41cfb9ae02472ba4ef17792"
+    },
+    "Orgo/Orgo/apps/api/src/orgo/integrations/konnaxion/ksm-routes.ts": {
+      "new": "6e15518d9b6326e1f5f0e86700dac6ee65bb7b13988589b392d27334033bf975",
+      "old": null
+    },
+    "Orgo/Orgo/apps/api/src/orgo/modules/integrations/ksm-impact.service.ts": {
+      "new": "e8ee1062ea4b59b6979f2f1d29034821174d3f0123d14c61543dde373df5b519",
+      "old": null
+    },
+    "Orgo/Orgo/apps/api/src/worker.ts": {
+      "new": "2a1bbde68370359331bf14053ec464b76d89170c126c29923f3d8daf0c66a095",
+      "old": "a253258407a7ea182ea3c386569f6b11abde06c5fd2e762a1789825b2cfe926c"
+    }
+  },
+  "current_pins": 542,
+  "format": "10f-ksm-convergence/1",
+  "historical_pins": 540,
+  "scope": "candidate isolated fixture; no KSM provider activation"
+}

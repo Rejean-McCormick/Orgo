@@ -1,0 +1,33 @@
+Spreadsheet runtime warmup failed during python startup
+Traceback (most recent call last):
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/patches/warm_spreadsheet_runtime_on_startup.py", line 26, in warm_spreadsheet_runtime_on_startup
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/spreadsheet_warmup.py", line 785, in warm_spreadsheet_runtime
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/spreadsheet_warmup.py", line 718, in _warm_feature_flows
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/spreadsheet_warmup.py", line 509, in _warm_drawing_and_image_flows
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/generated/interface/models.py", line 32861, in bring_to_front
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/rpc/remote.py", line 764, in __call__
+  File "/tmp/tmp.QlpUkOUI9D/artifact_tool_v2-2.8.66/artifact_tool/rpc/client.py", line 175, in call
+artifact_tool.rpc.client.RemoteError: Element ordering requires an owning element collection.
+test_bad_uuid (test_fence.Tests.test_bad_uuid) ... ok
+test_call (test_fence.Tests.test_call) ... ok
+test_commit_boundary (test_fence.Tests.test_commit_boundary) ... ok
+test_context_not_causal (test_fence.Tests.test_context_not_causal) ... ok
+test_empty_refused (test_fence.Tests.test_empty_refused) ... ok
+test_foreign_and_topology_checks (test_fence.Tests.test_foreign_and_topology_checks) ... ok
+test_generation_range (test_fence.Tests.test_generation_range) ... ok
+test_generation_type (test_fence.Tests.test_generation_type) ... ok
+test_newline_refused (test_fence.Tests.test_newline_refused) ... ok
+test_no_dynamic_sql (test_fence.Tests.test_no_dynamic_sql) ... ok
+test_quote_refused (test_fence.Tests.test_quote_refused) ... ok
+test_reason_filtered (test_fence.Tests.test_reason_filtered) ... ok
+test_security_definer_boundary (test_fence.Tests.test_security_definer_boundary) ... ok
+test_static_role_branches (test_fence.Tests.test_static_role_branches) ... ok
+test_stats_grant_scoped (test_fence.Tests.test_stats_grant_scoped) ... ok
+test_stats_required_before_signal (test_fence.Tests.test_stats_required_before_signal) ... ok
+test_unknown_backend_refused_before_signal (test_fence.Tests.test_unknown_backend_refused_before_signal) ... ok
+test_unknown_reason_not_exported (test_fence.Tests.test_unknown_reason_not_exported) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.004s
+
+OK
