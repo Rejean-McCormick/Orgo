@@ -117,3 +117,39 @@ D10C-01..08 are specified in TARGET_ARCHITECTURE.md. Adoption approves the desig
 
 Missing/incorrect identity, credential, owner policy or catalog evidence: stop before opening admission. Partial provisioning: preserve evidence, quarantine and require explicit reviewed continuation; never adopt arbitrary preexisting roles or DB. Interrupted migration or ACL reconciliation: no app startup, record actual history/ACL and inspect; no reset or guessed success. Ambiguous SQL closure/opening: block and inspect actual cluster/role/session/authority; no automatic grant/retry; preserve independent witness. A close-only executor may quarantine a bound role but cannot confer activation; approval consumption and predecessor fence are separate checks. Maintenance, administrator and restore credentials are writers and must be absent/fenced for a successful clean checkpoint. Emergency termination cancels uncommitted work but does not establish clean drain or external effect outcome. Source ACL never acts as recovery authority; target stays isolated until independently re-established ACL, equality, reconciliation and approval. No live volume or historical launch changes in 10C-1.
 <!-- operations-documentary-10c1-20261214:end -->
+
+
+<!-- operations-documentary-10c4b1-20261215:begin -->
+## Lot 10C-4B1 — protected startup/maintenance outcomes (2026-12-15)
+
+| Event | Required disposition |
+|---|---|
+| Protected launcher missing config/selector, untrusted decision, stale binding | Refuse before normal init; no legacy or fixture-10b2 fallback |
+| Valid logical decision but SQL mismatch | Close/latch; no role changes or automatic regrant |
+| Decision changes during SQL probe/Nest init | Closure and cleanup, no listen/heartbeat; in-flight/uncertain state recorded |
+| Successful validation | Runtime-specific admission only, before each relevant boundary; never infer entire transaction guarantee |
+| Loss of authority, DRAINING, FROZEN, quarantine | New admissions closed; readiness false, liveness may remain; Worker stops new units, independent scoped fencing; account for existing work and external receipts |
+| Maintenance approval absent, stale, wrong purpose or reused | Refuse CLI wrapper before invoking migration or seed; role/secret isolation must prevent bypass; profiles alone do not enforce this |
+| Approved migration/seed | Distinct exact operation/identity while writers fenced, consume authorization durably before start; verify actual migration/history/catalog and close temporary role |
+| Maintenance process crashes or response is uncertain | Do not replay/seed automatically. Preserve closed state; reconcile physical outcome, history and effects; new explicit authorization only after verified state |
+| Process restarted | Fresh unique launch ID and authority check; no cached ACTIVE or old-generation grant; no automatic reopen after fenced state |
+| Restored target ready but unreconciled | Remains closed; 10C-4A proves equality only; no activation or import of control state |
+
+Local CLOSED -> VALIDATING -> ADMITTED -> CLOSED_LATCHED is not a substitute for durable authority. Any emergency termination is containment, not drain. Administrative/OS compromise, independent witness rollback, real secrets and effects must remain blocking requirements. Do not introduce production authorization through a test simulator.
+<!-- operations-documentary-10c4b1-20261215:end -->
+
+
+## Lot 10C-4B3 — convergence des entrées protégées (2026-12-16)
+
+Ne pas activer automatiquement les entrées protégées. La décision signée de fixture et ses identités ne remplacent pas le témoin durable. Les résultats incertains de maintenance ne doivent pas déclencher de relance aveugle. Le fencing indépendant reste obligatoire.
+
+
+<!-- operations-10d2-20261216:begin -->
+## Lot 10D-2 — Drainage coopératif et fencing
+
+Qualification native du lot 10D, 16 décembre 2026 : 154/154 contrôles PASS (29 principaux, 52 drainage, 43 urgence, 30 non-régression candidate), 539 références préservées, verdict `DRAIN_FENCING_FIXTURE_PASS_PRODUCTION_BLOCKED`. Le rapport exact est conservé dans le pack 10D-2. L'adoption de ces huit sources ne met pas en service un profil protégé réel; elle est conditionnée par le batch d'installation, la non-régression locale et l'approbation opérateur. Les gates R09B, R10B, R10C, R10C4B et R10D restent ouvertes dans leur périmètre propriétaire complet.
+
+### D10D — Résultats incertains et capture
+
+Ne jamais convertir une terminaison forcée, l'absence de sessions ou la perte d'autorité en drainage propre. En cas d'UNCERTAIN, interdire la capture éligible et ne pas réessayer ni remettre automatiquement PENDING un claim PROCESSING; conserver la preuve pour réconciliation. La décision DRAINING s'applique au lancement courant, jamais à un redémarrage ou un nouveau processus. Distinguer fermeture d'admission, attestation locale et fencing SQL indépendant. L'ordre de la capture reste gel vérifié, dump, restauration fermée, vérification, réconciliation et autorisation durable ultérieure. Le 10D n'a pas construit de Kristal; aucune activation réelle ni garantie absolue de COMMIT. La durée locale de 25 s et les délais observés sont expérimentaux.
+<!-- operations-10d2-20261216:end -->

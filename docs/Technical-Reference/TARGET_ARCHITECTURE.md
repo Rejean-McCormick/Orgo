@@ -802,3 +802,39 @@ D10C-08: define standalone candidate configuration with explicit secret/role inv
 
 PostgreSQL 16 reference: role attributes and ALTER ROLE (role management scope), privileges/default privileges and schemas (effective/default ACL), predefined roles (signaling scope), pg_restore (owner/ACL options). See companion DECISIONS_10C1.md for links. All implementation choices beyond these requirements are candidates; real witness, transport, secret backend, network policy, exact minimal ACLs and restricted executor implementation remain open.
 <!-- operations-documentary-10c1-20261214:end -->
+
+
+<!-- operations-documentary-10c4b1-20261215:begin -->
+## Lot 10C-4B1 — protected launch contract (design 0.6, 2026-12-15)
+
+The 10C-4A R3 Compose fixture is qualified for a disposable database/role/Prisma service/fence/conservation/closed restoration sequence. Actual API/Worker process entrypoints in that protected configuration remain unqualified. Retain D10J, D10B and D10C; this supplement refines their launch boundary without activating a production profile.
+
+| Decision | Adopted design constraint |
+|---|---|
+| D10C4B-01 | Explicit dedicated protected API/worker launch paths with fixed purpose. Missing, wrong or legacy selector, missing config or authority must refuse before imports/initialization capable of effects; no implicit fallback. The historical default and adopted fixture-10b2 remain separate. Reserve protected-postgres as production-blocked; protected-postgres-fixture is a separate prospective test-only mode with dedicated launch and authority, NODE_ENV=test and isolated fixture. Production never accepts the fixture key/endpoint. |
+| D10C4B-02 | Bind each launch to exact instance, positive generation, policy epoch, distinct purpose, unique launch ID (not PID), SQL role name/OID, database name/OID, cluster identifier, generation marker and approved ACL policy digest. Distinct roles/secrets per instance/generation, no reuse for successor. |
+| D10C4B-03 | Candidate orgo.protected-admission/v1 challenge/response: explicit version/audience, same launch and full binding, nonce, key identity, issue/expiry, decision ID, state and signed proof assertions; maintenance adds unique operation ID. Authenticated transport and requester, strict encoding/type/size, key/nonce/time/replay/refusal checks, no cached ACTIVE. Key/trust and durable witness outside restoration domain. Signed booleans cannot substitute for actual anchored predecessor fence, consumed approval, no pending INTENT, SQL/ACL and no quarantine. No grant by application. |
+| D10C4B-04 | Standalone protected deployment, no historic Compose inheritance/volume/DB port by default, credentials injected only into the intended launch, no common bootstrap secret, no inherited alternate database URL. Candidate file secrets read in process, generated percent-encoded Prisma DSN, no secrets in arguments, image, labels, logs, exported config or unrelated child. No automatic migration/seed via depends_on; Compose profiles are not authorization. Secret storage/OS/process isolation/TLS or protected channel remain gates. |
+| D10C4B-05 | First logical admission, read-only SQL identity/privilege/2PC check, fresh admission, initialization, fresh admission before HTTP listen or first worker unit; continuous checks. Verify actual session_user and current_user, OIDs, DB/cluster/marker, role attributes/ownership/memberships, approved effective ACL and 2PC off. No broad catalog/role/control privileges; select and test minimal cluster-ID metadata capability. If SECURITY DEFINER is needed, fixed trusted search_path, no caller SQL, protected NOLOGIN owner, no PUBLIC execute, scoped return and real session identity. |
+| D10C4B-06 | Maintenance has unique purpose/operation ID and durable one-shot approval in dedicated maintenance state; normal writers closed/fenced. Run actual Prisma migrate deploy and validate history/catalog/ACL; seed only explicitly approved initialization/maintenance, not normal boot/restore. Revoke temporary identity afterward; unknown outcome blocks admission until reconciled. |
+| D10C4B-07 | Local CLOSED -> VALIDATING -> ADMITTED -> CLOSED_LATCHED. Failure/loss/quarantine stops new work and readiness; no reopen in that process. Fresh launch challenge and real durable state at restart, no cached grant. Independent fencing and verified postconditions; in-flight/UNKNOWN handled separately. Emergency termination is not a successful drain or checkpoint. |
+| D10C4B-08 | Qualify in isolated copies first, then separate reviewed adoption/non-regression; real protected production remains disabled until independent witness, secret isolation, authenticated transport, full writer/maintenance/provider inventory, actual drain, reconciliation, protected keys/publication and all full gates. Preserve Prisma, migrations, Work ownership and historical deployment/local PGlite. |
+
+A protected launcher must enforce its mode independently of an environment flag; the existing legacy callable cannot itself prove that an adversary with a valid direct credential lacks SQL access. Isolation of that credential and independent fencing are required. Proofs of fixture process closure are not all-COMMIT or full-deployment guarantees. The naming/wire details above are a candidate contract, not installed configuration. Exact transport, secret backend and enabling mechanism must be reviewed and qualified before production.
+<!-- operations-documentary-10c4b1-20261215:end -->
+
+
+## Lot 10C-4B3 — convergence des entrées protégées (2026-12-16)
+
+Le profil historique reste le défaut. Les points d’entrée protégés API, Worker, migration et seed sont des candidats de fixture; leur présence dans le code ne constitue pas une mise en service. Aucun Compose, secret, schéma ou migration n’est déployé.
+
+
+<!-- operations-10d2-20261216:begin -->
+## Lot 10D-2 — Drainage coopératif et fencing
+
+Qualification native du lot 10D, 16 décembre 2026 : 154/154 contrôles PASS (29 principaux, 52 drainage, 43 urgence, 30 non-régression candidate), 539 références préservées, verdict `DRAIN_FENCING_FIXTURE_PASS_PRODUCTION_BLOCKED`. Le rapport exact est conservé dans le pack 10D-2. L'adoption de ces huit sources ne met pas en service un profil protégé réel; elle est conditionnée par le batch d'installation, la non-régression locale et l'approbation opérateur. Les gates R09B, R10B, R10C, R10C4B et R10D restent ouvertes dans leur périmètre propriétaire complet.
+
+### Contrat de drainage candidat D10D
+
+Adopter seulement les huit sources exactes qualifiées en 10D. Dans le profil protégé de fixture, un lancement déjà admis peut accepter DRAINING signé, frais et lié au lancement/génération. Fermer l'entrée HTTP et les nouvelles unités Worker; attendre les travaux déjà admis, puis fermer Nest/Prisma et produire une attestation locale uniquement sans incertitude. Un nouveau lancement, migration ou seed n'accepte pas DRAINING. Une autorité perdue ou incohérente produit UNCERTAIN, pas LOCAL_DRAINED. Aucun retour automatique vers OPEN; le budget monotone expérimental de 25 s n'est pas une garantie absolue de clôture SQL. Le fencer indépendant 10C3 conserve son rôle close/finish. La capture de fixture exige les deux attestations locales, sorties propres, audit du fencing, zéro session, zéro transaction préparée, zéro Outbox PROCESSING, zéro intégration RUNNING et historique Prisma inchangé; un PENDING non claimé peut rester. Aucun changement de Compose, schéma, migrations, permissions ou secrets; profil historique par défaut préservé. Le témoin durable, le fencing autonome, l'exhaustivité des écrivains, la réconciliation des effets et la publication Kristal restent bloquants.
+<!-- operations-10d2-20261216:end -->

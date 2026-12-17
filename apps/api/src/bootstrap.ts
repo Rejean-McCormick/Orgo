@@ -1,3 +1,4 @@
+import { drain, DrainClosing } from './orgo/platform/drain';
 import { fixtureStage, startAdmission, requireAdmission, profile } from './orgo/platform/runtime-admission';
 import type { Request, Response, NextFunction } from 'express';
 import { requestTelemetry } from './orgo/platform/telemetry';
@@ -17,9 +18,19 @@ export async function createApp() {
   });
   if (profile()) app.use((req: Request, res: Response, next: NextFunction) => {
     if (req.method === 'GET' && req.originalUrl === '/health/live') { next(); return; }
-    void requireAdmission().then(() => next(), () => {
-      res.status(503).json({ok:false,data:null,error:{code:'ADMISSION_UNAVAILABLE',message:'Admission unavailable',details:{}}});
-    });
+    const refuse = () => { if(!res.destroyed&&!res.writableEnded)res.status(503).json({ok:false,data:null,error:{code:'ADMISSION_UNAVAILABLE',message:'Admission unavailable',details:{}}}); };
+    void requireAdmission().then(() => {
+      if(res.destroyed||res.writableEnded)return;
+      if(!drain.enabled){next();return;}
+      // The synchronous ticket acquisition is the application cutoff; pending
+      // admission checks cannot enter once DRAINING has been observed.
+      try {
+        const ticket=drain.enter();
+        res.once('finish',()=>drain.leave(ticket,res.statusCode>=500));
+        res.once('close',()=>{if(!res.writableFinished)drain.leave(ticket,true);});
+        try{drain.scope(ticket,()=>next());}catch(e){drain.leave(ticket,true);next(e);}
+      } catch(e){ if(e instanceof DrainClosing)refuse();else next(e); }
+    },refuse);
   });
   app.use(requestTelemetry);
   app.use('/api/v3/ingress/email', json({ limit: '1600kb' }));

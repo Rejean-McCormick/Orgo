@@ -1,4 +1,5 @@
-import { requireWorker, denyFixtureProvider, AdmissionDenied } from '../runtime-admission';
+import { drain } from '../drain';
+import { requireWorker, permitWorkerClaim, denyFixtureProvider, AdmissionDenied } from '../runtime-admission';
 import { deliverHttpChannel } from '../../modules/communications/channels/http-delivery';
 import { Inject } from '@nestjs/common';
 import { Injectable } from '@nestjs/common';
@@ -37,7 +38,7 @@ export class OutboxWorker {
     @Inject(IdentityService) private readonly identity: IdentityService,
   ) {}
   async claim(): Promise<OutboxMessage | undefined> {
-    await requireWorker();
+    if(!(await permitWorkerClaim())||(drain.enabled&&!drain.isOpen()))return undefined;
     const token = randomUUID();
     const rows = await this.db.$queryRaw<OutboxMessage[]>`
       WITH candidate AS (
@@ -73,7 +74,7 @@ export class OutboxWorker {
   ) {
     return this.db.$transaction(
       async (tx) => {
-        if (!(await this.owned(tx, message))) return false;
+        if (!(await this.owned(tx, message))) { if(drain.enabled)drain.fail(); return false; }
         if (effect) await effect(tx);
         await tx.outboxMessage.update({
           where: { id: message.id },
@@ -266,8 +267,9 @@ export class OutboxWorker {
     } else throw new DeliveryError('UNKNOWN_MESSAGE_TYPE', false);
   }
   async handle(message: OutboxMessage) {
+    const renewals=new Set<Promise<unknown>>();
     const heartbeat = setInterval(() => {
-      void requireWorker().then(() => this.db.outboxMessage
+      const renewal=requireWorker().then(() => this.db.outboxMessage
         .updateMany({
           where: {
             id: message.id,
@@ -276,12 +278,14 @@ export class OutboxWorker {
           },
           data: { locked_until: new Date(Date.now() + 60000) },
         })
-        ).catch(() => {});
+        ).then(result=>{if(drain.enabled&&result.count!==1)drain.fail();}).catch(() => { if(drain.enabled)drain.fail(); });
+      if(drain.enabled){renewals.add(renewal);void renewal.finally(()=>renewals.delete(renewal));}
     }, 20000);
     heartbeat.unref();
     try {
       await this.deliver(message);
     } catch (error) {
+      if(drain.enabled){drain.fail();throw error;}
       if (error instanceof AdmissionDenied) throw error;
       const code =
         error instanceof DeliveryError || error instanceof DomainError
@@ -292,7 +296,7 @@ export class OutboxWorker {
         (error instanceof DeliveryError && !error.retryable) ||
         (error instanceof DomainError && error.status < 500);
       await this.db.$transaction(async (tx) => {
-        if (!(await this.owned(tx, message))) return;
+        if (!(await this.owned(tx, message))) { if(drain.enabled)drain.fail(); return; }
         await tx.outboxMessage.update({
           where: { id: message.id },
           data: {
@@ -341,6 +345,8 @@ export class OutboxWorker {
       );
     } finally {
       clearInterval(heartbeat);
+      // The old timer had a detached SQL renewal; include it in the admitted tick.
+      if(drain.enabled)await Promise.allSettled([...renewals]);
     }
   }
   async tick() {

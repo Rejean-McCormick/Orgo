@@ -206,3 +206,56 @@ All R10C gates are NOT_RUN. Use an isolated fresh PostgreSQL 16 cluster/project,
 
 Each gate separately PASS/FAIL/BLOCKED/NOT_RUN with exact observed evidence and limits. A subfixture may be qualified without full R10C gate PASS; do not treat absence of tests or forced cleanup as positive evidence. No real deployment until required owner decisions and gates are satisfied.
 <!-- operations-documentary-10c1-20261214:end -->
+
+
+<!-- operations-documentary-10c4b1-20261215:begin -->
+## Lot 10C-4B1 — protected launch qualification matrix (2026-12-15)
+
+All rows below are NOT_RUN; they refine existing R10B/R10C/R09B, not replace them. Retained 10C-4A R3 fixture evidence is a prerequisite, not startup or production proof. Require positive identity/runtime evidence and causal negative results before any code adoption; generic process failure does not prove admission refusal. Separate simulated authority and real independent authority results.
+ 
+| Gate | Area | Required evidence | Related full gates | Status |
+|---|---|---|---|---|
+| R10C4B-01 | Mode and launch | Dedicated protected entrypoints refuse absent, unsupported, legacy, fixture-10b2 or wrong-purpose selector before effects; production mode remains explicitly blocked in the candidate. Direct historical startup without protected credentials remains legacy; test credential bypass. | R10B-01/06; R10C-01/11 | NOT_RUN |
+| R10C4B-02 | Configuration and secrets | Resolved independent project, no historical volumes, DB port off by default, no inherited URLs, distinct purpose/generation secrets, no extras or auto-maintenance. Missing/swapped/stale secret refused; check process/image/config/diagnostic exposure and direct paths. | R10C-01/02/11 | NOT_RUN |
+| R10C4B-03 | Authority protocol | Positive test decision bound to nonce, launch, audience, purpose, generation, epoch, cluster/DB/login identity and policy digest. Refuse wrong key, malformed or oversized response, timeout, replay, expiry/clock anomaly, wrong transport identity. Real witness/transport remains separate blocking gate. | R10B-01/02/09; R09B-01/07 | NOT_RUN |
+| R10C4B-04 | SQL identity | First logical decision before probe, read-only catalog identity; correct role/DB/cluster, OID/marker, role attributes/membership/ownership, policy and 2PC. Refuse wrong scope, stale marker, superuser/owner, auxiliary URL, or unauthorized probe; no general privilege added. | R10B-03; R10C-02/03 | NOT_RUN |
+| R10C4B-05 | Startup race | Authority invalidated before probe, between probe and NestJS initialization, or before listen/heartbeat: no normal admission or effect, explicit causal refusal and cleanup. Positive path verified first. | R10B-01/02/04/05/08 | NOT_RUN |
+| R10C4B-06 | API | Actual API HTTP startup, live/ready, auth/tenant boundary, mutation with expected role; wrong/lost admission refuses public routes, ingress, login and operational routes before effects; no false ACK. Separate process-local liveness. | R10B-04/08; R10C-05 | NOT_RUN |
+| R10C4B-07 | Worker | Actual worker heartbeat, process/escalation/outbox work with separate role, controlled local/mock effects only. Refuse before first heartbeat and between work units; no real provider call, prove stabilization and closure. | R10B-05/08; R10C-05 | NOT_RUN |
+| R10C4B-08 | Maintenance | Ordinary/provision/restore/frozen mode and direct script launch cannot obtain migration/seed credential or approval. Exact one-shot operation allowed only under maintenance with writers fenced; actual migrate deploy/checksums and owner seed, revoke after; uncertain result not blindly retried. | R10B-07; R10C-04/06 | NOT_RUN |
+| R10C4B-09 | Loss, restart and fencing | Simulate loss, replay, quarantine and controller failure; gate latches closed, independent scoped fence and postconditions; valid Worker may continue after API-only fence where policy permits. Restart under old grant or frozen state refused, no automatic opening. Account for in-flight work separately. | R10B-08/09; R10C-07/08 | NOT_RUN |
+| R10C4B-10 | Restoration isolation | Target role/generation remains closed after 10C-4A equality, wrong instance/generation/cluster or target-before-approval refused; source remains fenced, no control state/old ACL copied. No reconciliation or activation from fixture success. | R09B-04/07; R10C-09/10 | NOT_RUN |
+| R10C4B-11 | Non-regression and cleanup | Historical sources/config/PGlite preserved; original and candidate actual typecheck/architecture/unit/integration and isolated PGlite startup as 10B3; fixture-10b2 remains distinct. Owner pins and own child/container resource cleanup. | R10B-10; R10C-12 | NOT_RUN |
+| R10C4B-12 | Production blockers | Require independent durable witness, approved secret/credential isolation, authenticated real transport, physical topology, full writer/maintenance/provider inventory, real drain/reconciliation and security/publication gates. A fixture PASS never admits production or asserts full owner gates. | R09B-01..09; R10B-01..10; R10C-01..12 | NOT_RUN |
+
+Run only with fresh random disposable project, unshared database, no real provider, no inherited production URLs/credentials. Verify owner pins before/after. Actual protected production profile must fail closed throughout the candidate campaign. Preserve exact old documents and code; code adoption is a later explicit gate. No Docker or runtime test is performed by this documentary installer.
+<!-- operations-documentary-10c4b1-20261215:end -->
+
+
+## Lot 10C-4B3 — convergence des entrées protégées (2026-12-16)
+
+Qualification 10C-4B2 R2: 122 contrôles PASS, 147 tests, 532 références intactes. La non-régression historique PGlite originale et candidate et la vérification des empreintes post-installation constituent les conditions de 10C-4B3. Les gates propriétaires R09B, R10B et R10C restent ouvertes dans leur périmètre complet.
+
+
+<!-- operations-10d2-20261216:begin -->
+## Lot 10D-2 — Drainage coopératif et fencing
+
+Qualification native du lot 10D, 16 décembre 2026 : 154/154 contrôles PASS (29 principaux, 52 drainage, 43 urgence, 30 non-régression candidate), 539 références préservées, verdict `DRAIN_FENCING_FIXTURE_PASS_PRODUCTION_BLOCKED`. Le rapport exact est conservé dans le pack 10D-2. L'adoption de ces huit sources ne met pas en service un profil protégé réel; elle est conditionnée par le batch d'installation, la non-régression locale et l'approbation opérateur. Les gates R09B, R10B, R10C, R10C4B et R10D restent ouvertes dans leur périmètre propriétaire complet.
+
+### Matrice 10D (preuve fixture, non gate propriétaire)
+
+| Gate | Observation 10D | Périmètre complet |
+|---|---|---|
+| R10D-01 | Décision DRAINING authentique, fraîche et liée au lancement; tests source/transport | NOT_RUN |
+| R10D-02 | Nouvelles admissions HTTP et redémarrages refusés pendant DRAINING | NOT_RUN |
+| R10D-03 | Travail HTTP déjà admis terminé, attestations locales | NOT_RUN |
+| R10D-04 | Unité Outbox terminale, successeur PENDING non claimé | NOT_RUN |
+| R10D-05 | Pas de réouverture, pas d'attestation propre en urgence | NOT_RUN |
+| R10D-06 | Deux sorties propres et fencing indépendant, zéro session | NOT_RUN |
+| R10D-07 | Arrêt d'urgence : rollback, PROCESSING non réécrit, capture refusée | NOT_RUN |
+| R10D-08 | Capture native après 10 prédicats vrais; restauration isolée, source inchangée | NOT_RUN |
+| R10D-09 | Candidate PGlite 35/35 unitaires, 37/38 intégration (skip historique), health et heartbeat | NOT_RUN |
+| R10D-10 | Témoin réel, enforcement autonome, effets externes et publication Kristal non qualifiés | NOT_RUN |
+
+10D-2 réutilise le rapport PostgreSQL natif épinglé pour les mêmes huit sources; ne relance pas Docker. Il exige compilation/typecheck et les mêmes tests historiques PGlite dans une copie isolée candidate avant toute installation. La non-régression d'une base utilisateur existante et le lancement Koali complet ne font pas partie de cette preuve.
+<!-- operations-10d2-20261216:end -->

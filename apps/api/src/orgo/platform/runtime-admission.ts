@@ -1,6 +1,9 @@
+import { DrainClosing, drain } from './drain';
 import { failureFacts } from './failure-facts';
 import { PrismaClient } from '@prisma/client';
-import { AdmissionDenied, binding, fixtureGate, Gate, profile, Purpose } from './admission';
+import { AdmissionDenied, binding, fixtureGate, Gate, profile as legacyProfile, Purpose } from './admission';
+import { protectedRequested, protectedRequire, protectedIdentity, protectedObserve, closeProtected } from './protected-runtime';
+export function profile(): boolean { return protectedRequested() || legacyProfile(); }
 let gate: Gate | undefined;
 let started = false;
 export function fixtureStage(stage: string, error?: unknown): void {
@@ -8,10 +11,11 @@ export function fixtureStage(stage: string, error?: unknown): void {
   console.error(JSON.stringify(error === undefined ? {event:'orgo.fixture.startup_stage',stage} :
     {event:'orgo.fixture.startup_failure',stage,...failureFacts(error),...(error instanceof AdmissionDenied ? {failure_kind:'AdmissionDenied'} : {})}));
 }
-export { AdmissionDenied, profile };
-function refuse(): never { gate?.close(); throw new AdmissionDenied(); }
+export { AdmissionDenied };
+function refuse(): never { closeProtected(); gate?.close(); throw new AdmissionDenied(); }
 export async function verifyIdentity(db: PrismaClient): Promise<void> {
   if (!profile()) return;
+  if (protectedRequested()) { try { await protectedIdentity(db); return; } catch { refuse(); } }
   if (!gate) refuse();
   try {
     fixtureStage('database_identity');
@@ -30,6 +34,7 @@ export async function verifyIdentity(db: PrismaClient): Promise<void> {
 }
 export async function startAdmission(purpose: Purpose): Promise<void> {
   if (!profile()) return;
+  if (protectedRequested()) { try { await protectedRequire(purpose); return; } catch { refuse(); } }
   let stage = 'admission_config';
   try {
     fixtureStage(stage);
@@ -57,15 +62,24 @@ export async function startAdmission(purpose: Purpose): Promise<void> {
 }
 export async function requireAdmission(): Promise<void> {
   if (!profile()) return;
+  if (protectedRequested()) { try { await protectedRequire(); return; } catch (e) { if(e instanceof DrainClosing)throw e; refuse(); } }
   if (!started || !gate) refuse();
   await gate.check();
 }
 export async function requireWorker(): Promise<void> {
   if (!profile()) return;
+  if (protectedRequested()) { try { await protectedRequire('worker'); return; } catch (e) { if(e instanceof DrainClosing)throw e; refuse(); } }
   if (gate?.expected.purpose !== 'worker') refuse();
   await requireAdmission();
 }
 export async function denyFixtureProvider(): Promise<void> {
   await requireWorker();
   if (profile()) refuse(); // fixture never calls a real provider
+}
+
+// A claim is a new unit. A previously admitted tick is not carte blanche for new claims.
+export async function permitWorkerClaim():Promise<boolean>{
+ if(!drain.enabled){await requireWorker();return true;}
+ try{return await protectedObserve('worker')==='ACTIVE'&&drain.isOpen();}
+ catch{refuse();}
 }

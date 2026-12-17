@@ -104,3 +104,26 @@ See [TARGET_ARCHITECTURE.md](../Technical-Reference/TARGET_ARCHITECTURE.md), [LO
 - `../Technical-Reference/ARCHITECTURE_TO_CODE.md`: exact Compose/Prisma/script mapping, next isolated 10C-2 candidate.
 - `../Technical-Reference/IMPLEMENTATION_STATUS.md`: dated 10B-3 R3 adoption and bounded PGlite proof. No production activation, historical profile preserved.
 <!-- operations-documentary-10c1-20261214:end -->
+
+
+<!-- operations-documentary-10c4b1-20261215:begin -->
+## Lot 10C-4B1 — protected launch contract
+
+Read [TARGET_ARCHITECTURE.md](../Technical-Reference/TARGET_ARCHITECTURE.md) D10C4B-01..08, [LOCAL_VALIDATION.md](../Technical-Reference/LOCAL_VALIDATION.md) R10C4B-01..12, [COMPLETION_DECISIONS.md](../Technical-Reference/COMPLETION_DECISIONS.md) for loss/restart/maintenance, [ARCHITECTURE_TO_CODE.md](../Technical-Reference/ARCHITECTURE_TO_CODE.md) for actual launcher and maintenance paths and [IMPLEMENTATION_STATUS.md](../Technical-Reference/IMPLEMENTATION_STATUS.md) for dated 10C2 R2B/10C3 R2/10C4A R3 evidence. A new protected fixture must be distinct from fixture-10b2 and the legacy default; production remains blocked. 10C-4B1 changes documentation only; future staged code qualification and separately approved adoption.
+<!-- operations-documentary-10c4b1-20261215:end -->
+
+
+## Lot 10C-4B3 — convergence des entrées protégées (2026-12-16)
+
+Consulter TARGET_ARCHITECTURE, LOCAL_VALIDATION, COMPLETION_DECISIONS, ARCHITECTURE_TO_CODE et IMPLEMENTATION_STATUS pour le statut du lot 10C-4B3. Le mode historique demeure la référence de fonctionnement; les entrées protégées sont expérimentales.
+
+
+<!-- operations-10d2-20261216:begin -->
+## Lot 10D-2 — Drainage coopératif et fencing
+
+Qualification native du lot 10D, 16 décembre 2026 : 154/154 contrôles PASS (29 principaux, 52 drainage, 43 urgence, 30 non-régression candidate), 539 références préservées, verdict `DRAIN_FENCING_FIXTURE_PASS_PRODUCTION_BLOCKED`. Le rapport exact est conservé dans le pack 10D-2. L'adoption de ces huit sources ne met pas en service un profil protégé réel; elle est conditionnée par le batch d'installation, la non-régression locale et l'approbation opérateur. Les gates R09B, R10B, R10C, R10C4B et R10D restent ouvertes dans leur périmètre propriétaire complet.
+
+### Operations — suite 10D / 10D-2
+
+Pour le drainage coopératif et l'urgence, consulter TARGET_ARCHITECTURE (contrat), COMPLETION_DECISIONS (incertitude), LOCAL_VALIDATION (matrice R10D), ARCHITECTURE_TO_CODE (huit sources) et IMPLEMENTATION_STATUS (preuves et limites). Le profil de fixture ne vaut pas autorisation de production. Le batch 10D-2 propose l'adoption des huit sources après non-régression PGlite et approbation; vérifier son rapport final avant de considérer le code adopté.
+<!-- operations-10d2-20261216:end -->

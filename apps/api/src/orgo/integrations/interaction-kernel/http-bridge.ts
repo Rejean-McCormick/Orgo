@@ -19,6 +19,7 @@ export class InteractionKernelHttpBridge implements IntegrationPort {
     private readonly token: string | undefined,
     private readonly buildEnvelope: (request: IntegrationRequest) => InteractionEnvelope,
     private readonly fetcher: typeof fetch = fetch,
+    private readonly scopedKsmLocal = false,
   ) {}
   async execute(request: IntegrationRequest): Promise<IntegrationReceipt> {
     if (!this.endpoint) throw new DeliveryError('PROVIDER_UNCONFIGURED');
@@ -30,10 +31,14 @@ export class InteractionKernelHttpBridge implements IntegrationPort {
     const explicitLocalDockerHttp =
       process.env.ORGO_ALLOW_INSECURE_LOCAL_PROVIDER_HTTP === 'true' &&
       ['localhost', '127.0.0.1', 'host.docker.internal'].includes(url.hostname);
+    const explicitKsmLocal = this.scopedKsmLocal && url.protocol==='http:' &&
+      url.hostname==='host.docker.internal' && /^\d+$/.test(url.port) &&
+      url.pathname==='/api/integrations/ik/konnaxion/ksm-return/' &&
+      !url.username && !url.password && !url.search && !url.hash;
     if (
       url.protocol !== 'https:' &&
       !(process.env.NODE_ENV !== 'production' && loopback) &&
-      !explicitLocalDockerHttp
+      !explicitLocalDockerHttp && !explicitKsmLocal
     )
       throw new DeliveryError('INSECURE_PROVIDER_URL', false);
     const envelope = this.buildEnvelope(request);

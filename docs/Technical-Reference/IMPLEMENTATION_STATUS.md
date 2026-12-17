@@ -156,3 +156,32 @@ Dated report `Kristal_Operations_Lot10B3_Result_02493ba6ac94.zip` records `FIXTU
 
 10A is prior partial evidence: five fixture roles, 19 checks, selective API/worker fencing, 21 permission denials, 78 tables restored without owner/source ACL, broad DML and fixture admin, raw SQL migrations only. 10C-1 is documentary alignment on the actual post-10B3 tree; no new native SQL, Compose or production deployment evidence. All R10C gates NOT_RUN. No new secrets, roles, grants, maintenance commands, migration or runtime activation installed.
 <!-- operations-documentary-10c1-20261214:end -->
+
+
+<!-- operations-documentary-10c4b1-20261215:begin -->
+## 2026-12-15 — 10C-2, 10C-3 and 10C-4A retained native fixture evidence
+
+| Report | Verdict and bounded evidence |
+|---|---|
+| Kristal_Operations_Lot10C2_Result_966553297886.zip (SHA-256 6f717b6215e450ccc4fda4799139699ee0c49ae1c4ff8572812988cdb237044c) | PROVISIONING_PRISMA_ACL_FIXTURE_PASS_PRODUCTION_BLOCKED; 43 PASS, 532 pins; real migrate deploy/history, explicit ACL, role/credential separation and restore fixture. |
+| Kristal_Operations_Lot10C3_Result_a656bbec69ad.zip (SHA-256 f651df89bf86246137532541941d8d2016588a59ca02caf69f8ab1e24a6bf1be) | SCOPED_FENCING_FIXTURE_PASS_PRODUCTION_BLOCKED; 29 PASS, 532 pins; bounded two-phase close/finish, selective termination and four audit events, fixture administrator authority. |
+| Kristal_Operations_Lot10C4A_Result_5e09e021dff6.zip (SHA-256 d452cdecf95e53867aacb71a58b3c21eb35ab372f6b585fdd9a80b132e3ac140) | COMPOSE_CONVERGENCE_FIXTURE_PASS_PRODUCTION_BLOCKED; R3, 67 PASS, 83 harness tests, 532 pins before/after, 93 pack pins, Compose 5.5.1/PostgreSQL 16.13/Prisma 5.14.0, duration 120.470 s. Standalone disposable DB, 10 closed roles initially, 11 distinct generated SCRAM secrets including bootstrap, actual migrations and class-level API/worker probes, selective scoped fence and rollback, 78 business tables + history (52 rows), 3 sequences, 246919-byte archive, controlled empty-public schema preparation, single transaction restore without ACL/owner/control-state import, source equal and target closed, resource cleanup PASS. |
+
+These reports provide fixture-scoped evidence, not runtime protection, host secret isolation, independent durable authority or production activation. 10C-4A did not start the actual API or Worker processes in its Compose project and uses administrator-issued test approvals. External effects, real drain and witness/keys/storage remain blocked. 10C-4B1 is documentary design only. No code or runtime qualification, configuration, migration, deployment or secret changes in this lot. All R10C4B and full R09B/R10B/R10C gates remain NOT_RUN at full owner scope.
+<!-- operations-documentary-10c4b1-20261215:end -->
+
+
+## Lot 10C-4B3 — convergence des entrées protégées (2026-12-16)
+
+Le rapport 10C-4B2 R2 (PROTECTED_STARTUP_BATCH_FIXTURE_PASS_PRODUCTION_BLOCKED) confirme les véritables entrées protégées, migration et seed à usage unique, refus causaux, fencing, conservation et cible fermée. L’adoption 10C-4B3 est conditionnée par les preuves locales de non-régression et les 539 empreintes finales; aucune qualification de production n’est inférée.
+
+
+<!-- operations-10d2-20261216:begin -->
+## Lot 10D-2 — Drainage coopératif et fencing
+
+Qualification native du lot 10D, 16 décembre 2026 : 154/154 contrôles PASS (29 principaux, 52 drainage, 43 urgence, 30 non-régression candidate), 539 références préservées, verdict `DRAIN_FENCING_FIXTURE_PASS_PRODUCTION_BLOCKED`. Le rapport exact est conservé dans le pack 10D-2. L'adoption de ces huit sources ne met pas en service un profil protégé réel; elle est conditionnée par le batch d'installation, la non-régression locale et l'approbation opérateur. Les gates R09B, R10B, R10C, R10C4B et R10D restent ouvertes dans leur périmètre propriétaire complet.
+
+### Preuves et limites 10D
+
+Drainage : fermeture observée à 0,207 s, deux compteurs actifs 1→0, COMMIT HTTP et Outbox SUCCEEDED vérifiés; successeur PENDING, zéro session après fencing. Capture native 246 397 octets, 79 entrées de données (78 tables métier + historique Prisma), restauration fermée égale, source inchangée, ACL source non réimportées. Urgence : fermeture observée à 0,406 s, arrêt incomplet, 3 sessions terminées, mutation annulée, Outbox PROCESSING conservé; capture interdite et archive absente. Ces mesures sont des résultats de fixture, non SLA. Les états durables, secrets, horloges, identité réelle du témoin, effets réels, exhaustivité et Kristal restent ouverts. L'état ADOPTED n'est attesté que par le rapport 10D-2: 540 références finales et 13 originaux sauvegardés, pas par ce texte.
+<!-- operations-10d2-20261216:end -->

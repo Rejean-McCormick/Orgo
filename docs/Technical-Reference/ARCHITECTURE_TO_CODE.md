@@ -121,3 +121,47 @@ The adoption manifest covers seven existing files: `apps/api/src/main.ts`, `boot
 
 Next lot 10C-2: design SQL provisioning/ACL candidate and native fixture using existing dependencies, actual Prisma migration history and distinct roles, with strict negative tests before any installation. No blanket owner credentials in application services, no broad control login privileges. Complete writer and provider inventory remains open. Actual protected Compose deployment is a later gate, not an artifact of 10C-1.
 <!-- operations-documentary-10c1-20261214:end -->
+
+
+<!-- operations-documentary-10c4b1-20261215:begin -->
+## Lot 10C-4B1 — protected launch mapping (2026-12-15)
+
+| Source reviewed | Existing behavior / targeted change in later isolated candidate |
+|---|---|
+| apps/api/src/orgo/platform/admission.ts | profile() returns false if mode and admission configuration absent; otherwise accepts only fixture-10b2. Gate uses Ed25519 signed nonce and fixed fixture binding. Keep legacy/fixture semantics; explicit separate protected launcher must never call default legacy on missing config. Introduce separate typed launch contract and distinct test audience only after review. |
+| apps/api/src/orgo/platform/runtime-admission.ts | NODE_ENV=test, loopback URL, fixture_source/fixture roles; logical decision then read-only Prisma query and recheck. No production binding. Candidate real OIDs/roles/cluster/marker, ACL policy and 2PC verify with limited metadata privilege. Do not broaden fixture checks or give control privileges to runtime. |
+| apps/api/src/main.ts and bootstrap.ts | startAdmission before Nest create, middleware with liveness exception, requireAdmission before listen. Current static imports precede function execution; validate import side effects and explicit launcher before potentially effectful import. Direct createApp and normal entrypoints tested separately. |
+| apps/api/src/worker.ts and platform/outbox/worker.service.ts | startAdmission before Nest context; requireWorker before heartbeat, tick/cleanup/escalation/outbox; denyFixtureProvider guards real calls. Retain no-real-provider test rule; do not interpret fixture gate as provider authority. |
+| platform/database.ts; health.controller.ts; local-autologin-policy.ts | Database initialization guarded, readiness linked to admission, fixture autologin denied. Check new protected profile behavior and no regression, do not rely on HTTP auth alone. |
+| apps/api/Dockerfile and docker-compose.yml | Current default is node main.js, shared DB URL, migrate dependencies and restart unless-stopped. Keep historical intact. Separate protected command/config for API/Worker; no automatic maintenance dependency or historic .env/volume. |
+| apps/api/prisma/seed.ts and package scripts | Direct maintenance entrypoints can reach Prisma; broad DML can mimic seed operations. Dedicated one-shot guard/secret isolation and revocation needed; do not claim role separation alone prevents direct seed. |
+| 10C-4A fixture and 10C-3 fence.sql | Database/roles/ACL/migration/closed restore confirmed, exact restricted fencing tested; no real authority or process startup. Reuse experimental proofs unchanged, separate runtime-launch qualification; never expose executor credentials. |
+
+Future candidate changes belong in a staged runtime, not installation by this supplement. The actual proof matrix is R10C4B-01..12 in LOCAL_VALIDATION; full R10B/R10C/R09B remain open, no changes to migrations, Prisma, historical launcher or actual deployment now.
+<!-- operations-documentary-10c4b1-20261215:end -->
+
+
+## Lot 10C-4B3 — convergence des entrées protégées (2026-12-16)
+
+Les dix sources du lot R2 sont reproduites sans modification: main.ts, runtime-admission.ts, seed.ts, seed-core.ts, protected-seed.ts, protected-protocol.ts, protected-runtime.ts, protected-api.ts, protected-worker.ts et protected-migrate.ts. Le profil ordinaire et les services Prisma sont préservés; l’adoption ne modifie pas les scripts de déploiement.
+
+
+<!-- operations-10d2-20261216:begin -->
+## Lot 10D-2 — Drainage coopératif et fencing
+
+Qualification native du lot 10D, 16 décembre 2026 : 154/154 contrôles PASS (29 principaux, 52 drainage, 43 urgence, 30 non-régression candidate), 539 références préservées, verdict `DRAIN_FENCING_FIXTURE_PASS_PRODUCTION_BLOCKED`. Le rapport exact est conservé dans le pack 10D-2. L'adoption de ces huit sources ne met pas en service un profil protégé réel; elle est conditionnée par le batch d'installation, la non-régression locale et l'approbation opérateur. Les gates R09B, R10B, R10C, R10C4B et R10D restent ouvertes dans leur périmètre propriétaire complet.
+
+### Correspondance des huit sources 10D
+
+| Source dans apps/api/src | Raccordement candidat |
+|---|---|
+| bootstrap.ts / main.ts | Fermeture de l'entrée HTTP, tickets des requêtes admises, sortie locale |
+| worker.ts | Suivi des unités Worker et fermeture du contexte |
+| orgo/platform/drain.ts (nouveau) | Comptabilité locale et états OPEN/DRAINING/LOCAL_DRAINED/UNCERTAIN |
+| orgo/platform/protected-protocol.ts | Vérification du protocole signé DRAINING |
+| orgo/platform/protected-runtime.ts | Admission monotone et orchestration locale |
+| orgo/platform/runtime-admission.ts | Raccordement au runtime |
+| orgo/platform/outbox/worker.service.ts | Interdiction de nouveaux claims, suivi renouvellement, résultat incertain |
+
+Ces points ne recensent pas exhaustivement toutes tâches détachées, écrivains SQL, opérations de maintenance ou effets externes. Le fencer et les conditions de capture sont démontrés dans le harnais externe, pas intégrés comme nouveaux services propriétaires par 10D-2.
+<!-- operations-10d2-20261216:end -->
