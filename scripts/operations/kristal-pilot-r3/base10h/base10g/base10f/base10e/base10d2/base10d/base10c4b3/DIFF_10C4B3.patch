@@ -1,0 +1,568 @@
+--- a/Orgo/Orgo/docs/Technical-Reference/TARGET_ARCHITECTURE.md
++++ b/Orgo/Orgo/docs/Technical-Reference/TARGET_ARCHITECTURE.md
+@@ -822,3 +822,8 @@
+ 
+ A protected launcher must enforce its mode independently of an environment flag; the existing legacy callable cannot itself prove that an adversary with a valid direct credential lacks SQL access. Isolation of that credential and independent fencing are required. Proofs of fixture process closure are not all-COMMIT or full-deployment guarantees. The naming/wire details above are a candidate contract, not installed configuration. Exact transport, secret backend and enabling mechanism must be reviewed and qualified before production.
+ <!-- operations-documentary-10c4b1-20261215:end -->
++
++
++## Lot 10C-4B3 — convergence des entrées protégées (2026-12-16)
++
++Le profil historique reste le défaut. Les points d’entrée protégés API, Worker, migration et seed sont des candidats de fixture; leur présence dans le code ne constitue pas une mise en service. Aucun Compose, secret, schéma ou migration n’est déployé.
+--- a/Orgo/Orgo/docs/Technical-Reference/LOCAL_VALIDATION.md
++++ b/Orgo/Orgo/docs/Technical-Reference/LOCAL_VALIDATION.md
+@@ -230,3 +230,8 @@
+ 
+ Run only with fresh random disposable project, unshared database, no real provider, no inherited production URLs/credentials. Verify owner pins before/after. Actual protected production profile must fail closed throughout the candidate campaign. Preserve exact old documents and code; code adoption is a later explicit gate. No Docker or runtime test is performed by this documentary installer.
+ <!-- operations-documentary-10c4b1-20261215:end -->
++
++
++## Lot 10C-4B3 — convergence des entrées protégées (2026-12-16)
++
++Qualification 10C-4B2 R2: 122 contrôles PASS, 147 tests, 532 références intactes. La non-régression historique PGlite originale et candidate et la vérification des empreintes post-installation constituent les conditions de 10C-4B3. Les gates propriétaires R09B, R10B et R10C restent ouvertes dans leur périmètre complet.
+--- a/Orgo/Orgo/docs/Technical-Reference/COMPLETION_DECISIONS.md
++++ b/Orgo/Orgo/docs/Technical-Reference/COMPLETION_DECISIONS.md
+@@ -137,3 +137,8 @@
+ 
+ Local CLOSED -> VALIDATING -> ADMITTED -> CLOSED_LATCHED is not a substitute for durable authority. Any emergency termination is containment, not drain. Administrative/OS compromise, independent witness rollback, real secrets and effects must remain blocking requirements. Do not introduce production authorization through a test simulator.
+ <!-- operations-documentary-10c4b1-20261215:end -->
++
++
++## Lot 10C-4B3 — convergence des entrées protégées (2026-12-16)
++
++Ne pas activer automatiquement les entrées protégées. La décision signée de fixture et ses identités ne remplacent pas le témoin durable. Les résultats incertains de maintenance ne doivent pas déclencher de relance aveugle. Le fencing indépendant reste obligatoire.
+--- a/Orgo/Orgo/docs/Technical-Reference/ARCHITECTURE_TO_CODE.md
++++ b/Orgo/Orgo/docs/Technical-Reference/ARCHITECTURE_TO_CODE.md
+@@ -139,3 +139,8 @@
+ 
+ Future candidate changes belong in a staged runtime, not installation by this supplement. The actual proof matrix is R10C4B-01..12 in LOCAL_VALIDATION; full R10B/R10C/R09B remain open, no changes to migrations, Prisma, historical launcher or actual deployment now.
+ <!-- operations-documentary-10c4b1-20261215:end -->
++
++
++## Lot 10C-4B3 — convergence des entrées protégées (2026-12-16)
++
++Les dix sources du lot R2 sont reproduites sans modification: main.ts, runtime-admission.ts, seed.ts, seed-core.ts, protected-seed.ts, protected-protocol.ts, protected-runtime.ts, protected-api.ts, protected-worker.ts et protected-migrate.ts. Le profil ordinaire et les services Prisma sont préservés; l’adoption ne modifie pas les scripts de déploiement.
+--- a/Orgo/Orgo/docs/Technical-Reference/IMPLEMENTATION_STATUS.md
++++ b/Orgo/Orgo/docs/Technical-Reference/IMPLEMENTATION_STATUS.md
+@@ -169,3 +169,8 @@
+ 
+ These reports provide fixture-scoped evidence, not runtime protection, host secret isolation, independent durable authority or production activation. 10C-4A did not start the actual API or Worker processes in its Compose project and uses administrator-issued test approvals. External effects, real drain and witness/keys/storage remain blocked. 10C-4B1 is documentary design only. No code or runtime qualification, configuration, migration, deployment or secret changes in this lot. All R10C4B and full R09B/R10B/R10C gates remain NOT_RUN at full owner scope.
+ <!-- operations-documentary-10c4b1-20261215:end -->
++
++
++## Lot 10C-4B3 — convergence des entrées protégées (2026-12-16)
++
++Le rapport 10C-4B2 R2 (PROTECTED_STARTUP_BATCH_FIXTURE_PASS_PRODUCTION_BLOCKED) confirme les véritables entrées protégées, migration et seed à usage unique, refus causaux, fencing, conservation et cible fermée. L’adoption 10C-4B3 est conditionnée par les preuves locales de non-régression et les 539 empreintes finales; aucune qualification de production n’est inférée.
+--- a/Orgo/Orgo/docs/ai/INDEX.md
++++ b/Orgo/Orgo/docs/ai/INDEX.md
+@@ -111,3 +111,8 @@
+ 
+ Read [TARGET_ARCHITECTURE.md](../Technical-Reference/TARGET_ARCHITECTURE.md) D10C4B-01..08, [LOCAL_VALIDATION.md](../Technical-Reference/LOCAL_VALIDATION.md) R10C4B-01..12, [COMPLETION_DECISIONS.md](../Technical-Reference/COMPLETION_DECISIONS.md) for loss/restart/maintenance, [ARCHITECTURE_TO_CODE.md](../Technical-Reference/ARCHITECTURE_TO_CODE.md) for actual launcher and maintenance paths and [IMPLEMENTATION_STATUS.md](../Technical-Reference/IMPLEMENTATION_STATUS.md) for dated 10C2 R2B/10C3 R2/10C4A R3 evidence. A new protected fixture must be distinct from fixture-10b2 and the legacy default; production remains blocked. 10C-4B1 changes documentation only; future staged code qualification and separately approved adoption.
+ <!-- operations-documentary-10c4b1-20261215:end -->
++
++
++## Lot 10C-4B3 — convergence des entrées protégées (2026-12-16)
++
++Consulter TARGET_ARCHITECTURE, LOCAL_VALIDATION, COMPLETION_DECISIONS, ARCHITECTURE_TO_CODE et IMPLEMENTATION_STATUS pour le statut du lot 10C-4B3. Le mode historique demeure la référence de fonctionnement; les entrées protégées sont expérimentales.
+--- /dev/null
++++ b/Orgo/Orgo/apps/api/prisma/protected-seed.ts
+@@ -0,0 +1,7 @@
++import { initializeProtected, consumeMaintenance, protectedEvent } from '../src/orgo/platform/protected-runtime';
++async function launch(){
++ await initializeProtected('seed'); await consumeMaintenance('seed');
++ const {seed}=await import('./seed-core'); await seed();
++ protectedEvent('orgo.protected.maintenance_complete','seed');
++}
++launch().catch(()=>{protectedEvent('orgo.protected.denied','maintenance');process.exitCode=1;});
+--- /dev/null
++++ b/Orgo/Orgo/apps/api/prisma/seed-core.ts
+@@ -0,0 +1,117 @@
++import 'reflect-metadata';
++import { requireConsumedSeed } from '../src/orgo/platform/protected-runtime';
++import { PrismaClient } from '@prisma/client';
++import { passwordHash } from '../src/orgo/modules/identity/identity.service';
++
++export async function seed() {
++  requireConsumedSeed();
++  const password = process.env.ORGO_ADMIN_PASSWORD;
++  if (!password || password.length < 12)
++    throw new Error('Set ORGO_ADMIN_PASSWORD to at least 12 characters.');
++  const db = new PrismaClient();
++  try {
++    const slug = process.env.ORGO_ORGANIZATION ?? 'orgo';
++    const email = (
++      process.env.ORGO_ADMIN_EMAIL ?? 'admin@example.test'
++    ).toLowerCase();
++    const digest = await passwordHash(password);
++    await db.$transaction(async (tx) => {
++      const organization = await tx.organization.upsert({
++        where: { slug },
++        create: {
++          slug,
++          display_name: process.env.ORGO_ORGANIZATION_NAME ?? 'Orgo',
++          status: 'active',
++          timezone: 'UTC',
++          default_locale: 'en-CA',
++        },
++        update: {
++          default_locale: 'en-CA',
++        },
++      });
++      const user = await tx.userAccount.upsert({
++        where: {
++          organization_id_email: { organization_id: organization.id, email },
++        },
++        create: {
++          organization_id: organization.id,
++          email,
++          display_name: 'Administrator',
++          password_hash: digest,
++          auth_provider: 'local',
++          status: 'active',
++        },
++        update: {
++          display_name: 'Administrator',
++        },
++      });
++      const role = await tx.role.upsert({
++        where: {
++          organization_id_code: {
++            organization_id: organization.id,
++            code: 'administrator',
++          },
++        },
++        create: {
++          organization_id: organization.id,
++          code: 'administrator',
++          display_name: 'Administrator',
++          description: 'Orgo administration',
++          is_system_role: true,
++        },
++        update: {
++          display_name: 'Administrator',
++          description: 'Orgo administration',
++        },
++      });
++      const permission = await tx.permission.upsert({
++        where: { code: '*' },
++        create: { code: '*', description: 'All organization permissions' },
++        update: {},
++      });
++      if (
++        !(await tx.rolePermission.findFirst({
++          where: { role_id: role.id, permission_id: permission.id },
++        }))
++      )
++        await tx.rolePermission.create({
++          data: {
++            role_id: role.id,
++            permission_id: permission.id,
++            granted_at: new Date(),
++          },
++        });
++      if (
++        !(await tx.userRoleAssignment.findFirst({
++          where: { user_id: user.id, role_id: role.id, revoked_at: null },
++        }))
++      )
++        await tx.userRoleAssignment.create({
++          data: {
++            user_id: user.id,
++            role_id: role.id,
++            assigned_at: new Date(),
++            scope_type: 'global',
++          },
++        });
++      await tx.organizationProfile.upsert({
++        where: { organization_id: organization.id },
++        create: {
++          organization_id: organization.id,
++          profile_code: 'general',
++          version: 1,
++          reactivity_profile: { default_seconds: 43200 },
++          transparency_profile: {},
++          pattern_sensitivity_profile: {},
++          retention_profile: {},
++        },
++        update: {},
++      });
++    });
++    console.log(
++      'Organization and administrator provisioned. Existing passwords are preserved.',
++    );
++  } finally {
++    await db.$disconnect();
++  }
++}
+--- a/Orgo/Orgo/apps/api/prisma/seed.ts
++++ b/Orgo/Orgo/apps/api/prisma/seed.ts
+@@ -1,119 +1,6 @@
+-import 'reflect-metadata';
+-import { PrismaClient } from '@prisma/client';
+-import { passwordHash } from '../src/orgo/modules/identity/identity.service';
+-
+-async function seed() {
+-  const password = process.env.ORGO_ADMIN_PASSWORD;
+-  if (!password || password.length < 12)
+-    throw new Error('Set ORGO_ADMIN_PASSWORD to at least 12 characters.');
+-  const db = new PrismaClient();
+-  try {
+-    const slug = process.env.ORGO_ORGANIZATION ?? 'orgo';
+-    const email = (
+-      process.env.ORGO_ADMIN_EMAIL ?? 'admin@example.test'
+-    ).toLowerCase();
+-    const digest = await passwordHash(password);
+-    await db.$transaction(async (tx) => {
+-      const organization = await tx.organization.upsert({
+-        where: { slug },
+-        create: {
+-          slug,
+-          display_name: process.env.ORGO_ORGANIZATION_NAME ?? 'Orgo',
+-          status: 'active',
+-          timezone: 'UTC',
+-          default_locale: 'en-CA',
+-        },
+-        update: {
+-          default_locale: 'en-CA',
+-        },
+-      });
+-      const user = await tx.userAccount.upsert({
+-        where: {
+-          organization_id_email: { organization_id: organization.id, email },
+-        },
+-        create: {
+-          organization_id: organization.id,
+-          email,
+-          display_name: 'Administrator',
+-          password_hash: digest,
+-          auth_provider: 'local',
+-          status: 'active',
+-        },
+-        update: {
+-          display_name: 'Administrator',
+-        },
+-      });
+-      const role = await tx.role.upsert({
+-        where: {
+-          organization_id_code: {
+-            organization_id: organization.id,
+-            code: 'administrator',
+-          },
+-        },
+-        create: {
+-          organization_id: organization.id,
+-          code: 'administrator',
+-          display_name: 'Administrator',
+-          description: 'Orgo administration',
+-          is_system_role: true,
+-        },
+-        update: {
+-          display_name: 'Administrator',
+-          description: 'Orgo administration',
+-        },
+-      });
+-      const permission = await tx.permission.upsert({
+-        where: { code: '*' },
+-        create: { code: '*', description: 'All organization permissions' },
+-        update: {},
+-      });
+-      if (
+-        !(await tx.rolePermission.findFirst({
+-          where: { role_id: role.id, permission_id: permission.id },
+-        }))
+-      )
+-        await tx.rolePermission.create({
+-          data: {
+-            role_id: role.id,
+-            permission_id: permission.id,
+-            granted_at: new Date(),
+-          },
+-        });
+-      if (
+-        !(await tx.userRoleAssignment.findFirst({
+-          where: { user_id: user.id, role_id: role.id, revoked_at: null },
+-        }))
+-      )
+-        await tx.userRoleAssignment.create({
+-          data: {
+-            user_id: user.id,
+-            role_id: role.id,
+-            assigned_at: new Date(),
+-            scope_type: 'global',
+-          },
+-        });
+-      await tx.organizationProfile.upsert({
+-        where: { organization_id: organization.id },
+-        create: {
+-          organization_id: organization.id,
+-          profile_code: 'general',
+-          version: 1,
+-          reactivity_profile: { default_seconds: 43200 },
+-          transparency_profile: {},
+-          pattern_sensitivity_profile: {},
+-          retention_profile: {},
+-        },
+-        update: {},
+-      });
+-    });
+-    console.log(
+-      'Organization and administrator provisioned. Existing passwords are preserved.',
+-    );
+-  } finally {
+-    await db.$disconnect();
+-  }
++import { requested } from '../src/orgo/platform/protected-protocol';
++async function legacySeed(){
++ if(requested()) { console.error('OPS10C4B_SEED_DIRECT_DENIED'); process.exitCode=1;return; }
++ const {seed}=await import('./seed-core'); await seed();
+ }
+-seed().catch((error) => {
+-  console.error(error.message);
+-  process.exitCode = 1;
+-});
++legacySeed().catch(error=>{console.error(error.message);process.exitCode=1;});
+--- a/Orgo/Orgo/apps/api/src/main.ts
++++ b/Orgo/Orgo/apps/api/src/main.ts
+@@ -13,7 +13,7 @@
+   console.log(
+     JSON.stringify({
+       event: 'orgo.api.ready',
+-      port: process.env.ORGO_ADMISSION_PROFILE === 'fixture-10b2'
++      port: process.env.ORGO_ADMISSION_PROFILE === 'fixture-10b2' || process.env.ORGO_ADMISSION_PROFILE === 'protected-postgres-fixture'
+         ? app.getHttpServer().address().port : Number(process.env.PORT ?? 21111),
+     }),
+   );
+--- /dev/null
++++ b/Orgo/Orgo/apps/api/src/orgo/platform/protected-protocol.ts
+@@ -0,0 +1,92 @@
++// Candidate fixture only. No dependency on NestJS or Prisma.
++import { createPublicKey, randomUUID, verify } from 'node:crypto';
++import { readFileSync, lstatSync } from 'node:fs';
++import { isAbsolute } from 'node:path';
++import { performance } from 'node:perf_hooks';
++export type Purpose4B = 'api'|'worker'|'migrate'|'seed';
++export const MODE = 'protected-postgres-fixture';
++export const AUDIENCE = 'orgo.protected-admission/v1';
++export const PROTECTED_PREFIX = 'ORGO_PROTECTED_';
++export class ProtectedDenied extends Error { constructor(){super('Protected fixture admission denied');this.name='ProtectedDenied';} }
++export function demand(x:unknown): asserts x { if(!x) throw new ProtectedDenied(); }
++type Dict = Record<string,unknown>;
++function record(x:unknown): Dict { demand(x!==null && typeof x==='object' && !Array.isArray(x)); return x as Dict; }
++function exact(d:Dict, keys:string[]) { demand(Object.keys(d).sort().join(',')===keys.sort().join(',')); }
++const integer=(x:unknown)=>typeof x==='number'&&Number.isSafeInteger(x)&&x>0;
++const hex=(x:unknown)=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
++const id=(x:unknown)=>typeof x==='string'&&/^[a-f0-9]{32}$/.test(x);
++export type Binding4B = {audience:string;purpose:Purpose4B; instance:string;generation:number;epoch:number;role:string;roleOid:string;database:string;databaseOid:string;cluster:string;marker:string;policy:string;launch:string;operation:string};
++export type Challenge4B = Binding4B & {nonce:string;phase:'check'|'consume'};
++export type Config4B = {binding:Binding4B;endpoint:string;publicKey:string;keyId:string;token:string;password:string;port:number};
++export function requested(env:NodeJS.ProcessEnv=process.env):boolean {
++ return env.ORGO_ADMISSION_PROFILE==='protected-postgres' || env.ORGO_ADMISSION_PROFILE===MODE || Object.keys(env).some(k=>k.startsWith(PROTECTED_PREFIX));
++}
++export function parseConfig(raw:unknown,purpose:Purpose4B):Config4B{
++ const c=record(raw); exact(c,['binding','endpoint','publicKey','keyId','token','password','port']);
++ const b=record(c.binding);exact(b,['audience','purpose','instance','generation','epoch','role','roleOid','database','databaseOid','cluster','marker','policy','launch','operation']);
++ demand(b.audience===AUDIENCE&&b.purpose===purpose&&id(b.instance)&&integer(b.generation)&&integer(b.epoch)&&id(b.launch)&&hex(b.policy));
++ demand(b.role==='fixture_'+(purpose==='migrate'?'migrate':purpose)&&b.database==='fixture_source');
++ demand([b.roleOid,b.databaseOid].every(x=>typeof x==='string'&&/^[1-9][0-9]{0,9}$/.test(x))&&typeof b.cluster==='string'&&/^[0-9]{10,24}$/.test(b.cluster)&&typeof b.marker==='string'&&/^ops09-[a-f0-9]{32}$/.test(b.marker));
++ demand((purpose==='api'||purpose==='worker')?b.operation==='':id(b.operation));
++ demand(hex(c.token)&&hex(c.password)&&integer(c.port)&&Number(c.port)<65536&&id(c.keyId));
++ demand(typeof c.publicKey==='string'&&c.publicKey.length<512&&createPublicKey(c.publicKey).asymmetricKeyType==='ed25519');
++ demand(typeof c.endpoint==='string');const u=new URL(c.endpoint);
++ demand(u.protocol==='http:'&&u.hostname==='127.0.0.1'&&u.port&&u.pathname==='/decision'&&!u.search&&!u.hash&&!u.username&&!u.password);
++ return Object.freeze({...c,binding:Object.freeze({...b})}) as unknown as Config4B;
++}
++export function loadConfig(purpose:Purpose4B,env:NodeJS.ProcessEnv=process.env):Config4B {
++ demand(env.ORGO_ADMISSION_PROFILE===MODE&&env.NODE_ENV==='test');
++ demand(Object.keys(env).filter(k=>k.startsWith('ORGO_ADMISSION_')).join(',')==='ORGO_ADMISSION_PROFILE');
++ demand(Object.keys(env).filter(k=>k.startsWith(PROTECTED_PREFIX)).join(',')==='ORGO_PROTECTED_CONFIG');
++ demand(!Object.keys(env).some(k=>/^(DATABASE_URL|DIRECT_URL|SHADOW_DATABASE_URL|RESTORE_DATABASE_URL|PG[A-Z_]+|NODE_OPTIONS|SMTP_.*|ORGO_LOCAL_AUTO_LOGIN)$/i.test(k)));
++ const f=env.ORGO_PROTECTED_CONFIG;demand(f&&isAbsolute(f));
++ const s=lstatSync(f); demand(s.isFile()&&!s.isSymbolicLink()&&s.size<=8192);
++ return parseConfig(JSON.parse(readFileSync(f,'utf8')),purpose);
++}
++export function dsn(c:Config4B):string{
++ const b=c.binding;
++ return 'postgresql://'+encodeURIComponent(b.role)+':'+encodeURIComponent(c.password)+'@127.0.0.1:'+c.port+'/'+b.database+'?connection_limit=2&connect_timeout=5&pool_timeout=5';
++}
++export function verifyDecision(raw:unknown,r:Challenge4B,c:Config4B,now:number,last:number):number{
++ const env=record(raw);exact(env,['body','signature']);
++ demand(typeof env.body==='string'&&env.body.length<=12000&&/^[A-Za-z0-9_-]+$/.test(env.body)&&typeof env.signature==='string'&&/^[A-Za-z0-9_-]{86}$/.test(env.signature));
++ const bytes=Buffer.from(env.body,'base64url');demand(verify(null,bytes,createPublicKey(c.publicKey),Buffer.from(env.signature,'base64url')));
++ const d=record(JSON.parse(bytes.toString('utf8')));
++ exact(d,[...Object.keys(r),'keyId','issued','expires','number','state','anchored','pending','predecessorFenced','approvalConsumed','sqlGranted','quarantine','operationConsumed']);
++ for(const k of Object.keys(r))demand(d[k]===r[k as keyof Challenge4B]);
++ demand(d.keyId===c.keyId&&integer(d.number)&&Number(d.number)>last&&integer(d.issued)&&integer(d.expires));
++ demand(Number(d.issued)<=now&&now<Number(d.expires)&&now-Number(d.issued)<=4000&&Number(d.expires)-Number(d.issued)<=4000);
++ const maintenance=r.purpose==='migrate'||r.purpose==='seed';
++ demand(d.state===(maintenance?'MAINTENANCE':'ACTIVE')&&d.anchored===true&&d.pending===false&&d.predecessorFenced===true&&d.approvalConsumed===true&&d.sqlGranted===true&&d.quarantine===false&&d.operationConsumed===(r.phase==='consume'));
++ return Number(d.number);
++}
++export async function transport(c:Config4B,r:Challenge4B):Promise<unknown>{
++ const res=await fetch(c.endpoint,{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+c.token},body:JSON.stringify(r),redirect:'error',signal:AbortSignal.timeout(1800)});
++ demand(res.status===200&&res.body);
++ const reader=res.body.getReader();let size=0;const chunks:Uint8Array[]=[];
++ try{while(true){const x=await reader.read();if(x.done)break;size+=x.value.length;demand(size<=16000);chunks.push(x.value);}}
++ finally{await reader.cancel().catch(()=>{});}
++ return JSON.parse(Buffer.concat(chunks).toString('utf8'));
++}
++export class ProtectedGate{
++ private closed=false;private last=0;private serial:Promise<void>=Promise.resolve();private consumed=false;
++ private wall=Date.now();private mono=performance.now();
++ readonly config:Config4B;
++ private ask:(c:Config4B,r:Challenge4B)=>Promise<unknown>;
++ constructor(c:Config4B,ask=transport){this.config=c;this.ask=ask;}
++ close(){this.closed=true;}
++ check(phase:'check'|'consume'='check'):Promise<void>{
++  const action=this.serial.then(async()=>{
++   try{
++    demand(!this.closed&&!this.consumed);
++    demand(phase==='check'||['migrate','seed'].includes(this.config.binding.purpose));
++    demand(Math.abs((Date.now()-this.wall)-(performance.now()-this.mono))<1000);
++    const r:Challenge4B={...this.config.binding,nonce:randomUUID(),phase};
++    this.last=verifyDecision(await this.ask(this.config,r),r,this.config,Date.now(),this.last);
++    demand(!this.closed&&Math.abs((Date.now()-this.wall)-(performance.now()-this.mono))<1000);
++    if(phase==='consume')this.consumed=true;
++   }catch{this.closed=true;throw new ProtectedDenied();}
++  });
++  this.serial=action.catch(()=>{});return action;
++ }
++}
+--- /dev/null
++++ b/Orgo/Orgo/apps/api/src/orgo/platform/protected-runtime.ts
+@@ -0,0 +1,51 @@
++import { ProtectedGate, loadConfig, dsn, demand, requested, Purpose4B, ProtectedDenied, MODE } from './protected-protocol';
++import type { PrismaClient } from '@prisma/client';
++let gate:ProtectedGate|undefined;
++let initialized=false;
++let maintenanceConsumed:Purpose4B|undefined;
++let configPath:string|undefined;
++export function protectedRequested(){return !!gate||requested();}
++export function protectedEvent(event:string,stage:string){console.log(JSON.stringify({event,stage}));}
++export function closeProtected(){gate?.close();}
++export async function protectedIdentity(db:PrismaClient){
++ demand(gate);
++ const b=gate.config.binding;
++ const x=await db.$queryRaw<{session_role:string;role:string;role_oid:string;database:string;database_oid:string;cluster:string;marker:string;version:string;safe:boolean;owner:boolean;connected:boolean;two_pc:string}[]>`
++ SELECT session_user::text AS session_role,current_user::text AS role,r.oid::text AS role_oid,
++ d.datname::text AS database,d.oid::text AS database_oid,
++ (SELECT system_identifier::text FROM pg_catalog.pg_control_system()) AS cluster,
++ pg_catalog.shobj_description(d.oid,'pg_database') AS marker,
++ current_setting('server_version_num') AS version,
++ current_setting('max_prepared_transactions') AS two_pc,
++ d.datdba=r.oid AS owner,has_database_privilege(r.oid,d.oid,'CONNECT') AS connected,
++ (NOT r.rolsuper AND NOT r.rolcreatedb AND NOT r.rolcreaterole AND NOT r.rolreplication AND NOT r.rolbypassrls AND NOT r.rolinherit
++ AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_auth_members m WHERE m.member=r.oid)
++ AND (r.rolname='fixture_migrate' OR NOT EXISTS (SELECT 1 FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('public','insights') AND c.relowner=r.oid))) AS safe
++ FROM pg_catalog.pg_database d,pg_catalog.pg_roles r WHERE d.datname=current_database() AND r.rolname=current_user`;
++ const a=x[0];demand(x.length===1&&a.session_role===b.role&&a.role===b.role&&a.role_oid===b.roleOid&&a.database===b.database&&a.database_oid===b.databaseOid&&a.cluster===b.cluster&&a.marker===b.marker&&Math.floor(Number(a.version)/10000)===16&&a.two_pc==='0'&&a.safe&&a.connected&&a.owner===(b.purpose==='migrate'));
++}
++export async function initializeProtected(purpose:Purpose4B){
++ let stage='configuration';
++ try{
++  demand(!gate&&!initialized);
++  gate=new ProtectedGate(loadConfig(purpose));configPath=process.env.ORGO_PROTECTED_CONFIG;
++  stage='logical';await gate.check();
++  stage='sql';const url=dsn(gate.config);
++  const {PrismaClient}=await import('@prisma/client');
++  const db=new PrismaClient({datasources:{db:{url}}});
++  try { await protectedIdentity(db); } finally { await db.$disconnect(); }
++  stage='recheck';await gate.check();
++  // Only this purpose's DSN, never any inherited URL.
++  process.env.DATABASE_URL=url;initialized=true;
++  protectedEvent('orgo.protected.probe_ok',purpose);
++ }catch{closeProtected();protectedEvent('orgo.protected.denied',stage);throw new ProtectedDenied();}
++}
++export async function protectedRequire(purpose?:Purpose4B){
++ try{demand(initialized&&gate&&(!purpose||purpose===gate.config.binding.purpose));demand(process.env.ORGO_ADMISSION_PROFILE===MODE&&process.env.ORGO_PROTECTED_CONFIG===configPath&&process.env.DATABASE_URL===dsn(gate.config));await gate.check();}
++ catch{closeProtected();protectedEvent('orgo.protected.denied','runtime');throw new ProtectedDenied();}
++}
++export async function consumeMaintenance(purpose:'migrate'|'seed'){
++ await protectedRequire(purpose);demand(gate);await gate.check('consume');maintenanceConsumed=purpose;protectedEvent('orgo.protected.maintenance_consumed',purpose);
++}
++
++export function requireConsumedSeed(){ if(requested()) { demand(initialized&&maintenanceConsumed==='seed'&&gate?.config.binding.purpose==='seed'); maintenanceConsumed=undefined; } }
+--- a/Orgo/Orgo/apps/api/src/orgo/platform/runtime-admission.ts
++++ b/Orgo/Orgo/apps/api/src/orgo/platform/runtime-admission.ts
+@@ -1,6 +1,8 @@
+ import { failureFacts } from './failure-facts';
+ import { PrismaClient } from '@prisma/client';
+-import { AdmissionDenied, binding, fixtureGate, Gate, profile, Purpose } from './admission';
++import { AdmissionDenied, binding, fixtureGate, Gate, profile as legacyProfile, Purpose } from './admission';
++import { protectedRequested, protectedRequire, protectedIdentity, closeProtected } from './protected-runtime';
++export function profile(): boolean { return protectedRequested() || legacyProfile(); }
+ let gate: Gate | undefined;
+ let started = false;
+ export function fixtureStage(stage: string, error?: unknown): void {
+@@ -8,10 +10,11 @@
+   console.error(JSON.stringify(error === undefined ? {event:'orgo.fixture.startup_stage',stage} :
+     {event:'orgo.fixture.startup_failure',stage,...failureFacts(error),...(error instanceof AdmissionDenied ? {failure_kind:'AdmissionDenied'} : {})}));
+ }
+-export { AdmissionDenied, profile };
+-function refuse(): never { gate?.close(); throw new AdmissionDenied(); }
++export { AdmissionDenied };
++function refuse(): never { closeProtected(); gate?.close(); throw new AdmissionDenied(); }
+ export async function verifyIdentity(db: PrismaClient): Promise<void> {
+   if (!profile()) return;
++  if (protectedRequested()) { try { await protectedIdentity(db); return; } catch { refuse(); } }
+   if (!gate) refuse();
+   try {
+     fixtureStage('database_identity');
+@@ -30,6 +33,7 @@
+ }
+ export async function startAdmission(purpose: Purpose): Promise<void> {
+   if (!profile()) return;
++  if (protectedRequested()) { try { await protectedRequire(purpose); return; } catch { refuse(); } }
+   let stage = 'admission_config';
+   try {
+     fixtureStage(stage);
+@@ -57,11 +61,13 @@
+ }
+ export async function requireAdmission(): Promise<void> {
+   if (!profile()) return;
++  if (protectedRequested()) { try { await protectedRequire(); return; } catch { refuse(); } }
+   if (!started || !gate) refuse();
+   await gate.check();
+ }
+ export async function requireWorker(): Promise<void> {
+   if (!profile()) return;
++  if (protectedRequested()) { try { await protectedRequire('worker'); return; } catch { refuse(); } }
+   if (gate?.expected.purpose !== 'worker') refuse();
+   await requireAdmission();
+ }
+--- /dev/null
++++ b/Orgo/Orgo/apps/api/src/protected-api.ts
+@@ -0,0 +1,7 @@
++import { initializeProtected, protectedEvent } from './orgo/platform/protected-runtime';
++async function launch() {
++ await initializeProtected('api');
++ protectedEvent('orgo.protected.launch','api');
++ await import('./main');
++}
++launch().catch(()=>{protectedEvent('orgo.protected.denied','launch');process.exitCode=1;});
+--- /dev/null
++++ b/Orgo/Orgo/apps/api/src/protected-migrate.ts
+@@ -0,0 +1,14 @@
++import { initializeProtected, consumeMaintenance, protectedEvent } from './orgo/platform/protected-runtime';
++import { spawn } from 'node:child_process';
++import { resolve,dirname } from 'node:path';
++async function launch(){
++ await initializeProtected('migrate');await consumeMaintenance('migrate');
++ const cli=resolve(dirname(require.resolve('prisma/package.json')),'build/index.js');
++ const schema=resolve(__dirname,'../prisma/schema.prisma');
++ const env={...process.env};delete env.ORGO_PROTECTED_CONFIG;delete env.ORGO_ADMISSION_PROFILE;
++ const child=spawn(process.execPath,[cli,'migrate','deploy','--schema',schema],{env,stdio:['ignore','inherit','inherit'],windowsHide:true,shell:false});
++ const code=await new Promise<number>((done,reject)=>{child.once('error',reject);child.once('exit',(c)=>done(c??1));});
++ if(code!==0)throw Error('migration failed');
++ protectedEvent('orgo.protected.maintenance_complete','migrate');
++}
++launch().catch(()=>{protectedEvent('orgo.protected.denied','maintenance');process.exitCode=1;});
+--- /dev/null
++++ b/Orgo/Orgo/apps/api/src/protected-worker.ts
+@@ -0,0 +1,7 @@
++import { initializeProtected, protectedEvent } from './orgo/platform/protected-runtime';
++async function launch() {
++ await initializeProtected('worker');
++ protectedEvent('orgo.protected.launch','worker');
++ await import('./worker');
++}
++launch().catch(()=>{protectedEvent('orgo.protected.denied','launch');process.exitCode=1;});

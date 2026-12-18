@@ -1,0 +1,10 @@
+# 10F R2 — Correction locale du harnais de réconciliation
+
+Rapport Windows R1: `Kristal_Operations_Lot10F_Result_3f71b22c84ea.zip` inclus.
+Verdict BLOCKED_OR_INCOMPLETE, 73,272 s. Intégrités, compilation, outils Kristal, migrateur et seed propriétaire réussis; première insertion de la fixture de réconciliation interrompue avant API/Worker. Nettoyage et empreintes finales réussis. Aucune qualification native de conservation ou réconciliation R1.
+
+Cause identifiée dans le code: opérateur SQL + entre deux littéraux textuels lors de la construction du token synthétique. PostgreSQL n'utilise pas + pour concaténer ces chaînes. Le SQLSTATE du véritable échec R1 a été filtré par le harnais hérité; il ne permet pas de confirmer que cette faute était l'unique erreur. R2 produit un hash SHA-256 textuel côté Python et l'injecte sous forme de littéral de fixture à alphabet hexadécimal. Challenge également sous forme de hash. Les casts de tableau de scopes et des deux états d'intégration sont explicites. Rien n'est enregistré comme secret de production.
+
+Les cinq insertions sont toujours dans une seule transaction. Chaque étape a un marqueur fermé, un compte de lignes et une assertion de présence avant COMMIT. Les mises à jour de la cible sont également exécutées dans une transaction unique sous le garde de fermeture existant. SQLSTATE issu du préfixe d'erreur PostgreSQL VERBOSITY=verbose (aucune sortie brute ni SQL exportés). En cas d'échec: indicateur d'étape, état SQL, code de sortie et base de fixture. Pas de retry ou affaiblissement des protections.
+
+15 tests R2 (transport simulé, erreurs, inventaire et refus), vérification statique des 9 instructions INSERT/UPDATE avec les migrations propriétaires épinglées, et vecteurs Kristal existants. Pas d'exécution PostgreSQL locale; Docker et le véritable runtime Prisma ne sont pas disponibles dans l'environnement de préparation. Le batch Windows complet est toujours requis. Harnais et code hérités 10E intacts; aucun changement de conservation ou du codec. Aucun dépôt propriétaire modifié.

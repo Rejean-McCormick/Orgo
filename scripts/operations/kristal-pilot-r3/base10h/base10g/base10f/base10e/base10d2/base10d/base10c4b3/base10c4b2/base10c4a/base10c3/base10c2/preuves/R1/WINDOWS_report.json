@@ -1,0 +1,317 @@
+{
+  "format": "operations-lot10c2/1",
+  "status": "BLOCKED_OR_INCOMPLETE",
+  "started_at": "2026-12-15T15:28:27Z",
+  "checks": {
+    "pack_integrity": {
+      "verdict": "PASS",
+      "evidence": 32
+    },
+    "owner_pins_before": {
+      "verdict": "PASS",
+      "evidence": 532
+    },
+    "harness_tests": {
+      "verdict": "PASS",
+      "evidence": 12
+    },
+    "stage": {
+      "verdict": "PASS",
+      "evidence": {
+        "migrations": 2,
+        "tables": 78,
+        "types": 40,
+        "sequences": 3,
+        "functions": 5
+      }
+    },
+    "prisma_reviewed_pair": {
+      "verdict": "PASS",
+      "evidence": {
+        "mode": "reviewed_prisma_514_pair",
+        "owner": "851b1c3aac00fdb14809bd38fdd240c62675da92a2287b786cf385681c8e0ddd",
+        "generated": "bf4f2bdf73e9f8bd49e4ec64fadf5c5ab569971ef056b84625f4482b75595617"
+      }
+    },
+    "installed_cli": {
+      "verdict": "PASS",
+      "evidence": {
+        "prisma": "5.14.0",
+        "tsx_resolved": true
+      }
+    },
+    "provision_closed": {
+      "verdict": "PASS",
+      "evidence": {
+        "roles": 10,
+        "initial_nologin": 10,
+        "2pc": 0,
+        "repeat_refused": true,
+        "cluster_identifier_present": true
+      }
+    },
+    "prisma_migrate_deploy": {
+      "verdict": "PASS",
+      "evidence": true
+    },
+    "migration_history": {
+      "verdict": "PASS",
+      "evidence": [
+        [
+          "00000000000000_initial",
+          "a57b5123a38b79db727db5edc0083f438849288e19ca178fb98ea364c9a6c65c",
+          true,
+          true,
+          1
+        ],
+        [
+          "20261207000000_role_esco_annotations",
+          "d3fdeaf1f348ef1492f98c53755f09590afec450ee0e646ad13a56875c1580ef",
+          true,
+          true,
+          1
+        ]
+      ]
+    },
+    "migrate_rerun": {
+      "verdict": "PASS",
+      "evidence": true
+    },
+    "history_unchanged": {
+      "verdict": "PASS",
+      "evidence": null
+    },
+    "source_catalog": {
+      "verdict": "PASS",
+      "evidence": {
+        "tables": 78,
+        "types": 40,
+        "sequences": 3,
+        "functions": 5,
+        "prisma_history": 1
+      }
+    },
+    "source_acl": {
+      "verdict": "PASS",
+      "evidence": {
+        "writers": [
+          "fixture_api",
+          "fixture_worker",
+          "fixture_seed"
+        ],
+        "backup": "fixture_backup",
+        "history_writer_access": false,
+        "memberships": 0
+      }
+    },
+    "future_objects_closed": {
+      "verdict": "PASS",
+      "evidence": {
+        "new_objects_closed": 4,
+        "roles_checked": 4
+      }
+    },
+    "migration_fenced": {
+      "verdict": "PASS",
+      "evidence": 1
+    },
+    "seed_fixture": {
+      "verdict": "PASS",
+      "evidence": 2
+    },
+    "seed_permission_refusals": {
+      "verdict": "PASS",
+      "evidence": {
+        "fixture_seed_history_read": {
+          "sqlstate": "42501"
+        },
+        "fixture_seed_history_write": {
+          "sqlstate": "42501"
+        },
+        "fixture_seed_create": {
+          "sqlstate": "42501"
+        },
+        "fixture_seed_alter": {
+          "sqlstate": "42501"
+        },
+        "fixture_seed_truncate": {
+          "sqlstate": "42501"
+        },
+        "fixture_seed_set_role": {
+          "sqlstate": "42501"
+        },
+        "fixture_seed_role_change": {
+          "sqlstate": "42501"
+        },
+        "fixture_seed_file_read": {
+          "sqlstate": "42501"
+        },
+        "fixture_seed_setval": {
+          "sqlstate": "42501"
+        },
+        "fixture_seed_2pc": {
+          "sqlstate": "55000"
+        }
+      }
+    },
+    "owner_seed": {
+      "verdict": "PASS",
+      "evidence": true
+    },
+    "seed_persisted": {
+      "verdict": "PASS",
+      "evidence": null
+    },
+    "seed_fenced": {
+      "verdict": "PASS",
+      "evidence": 1
+    },
+    "permission_refusals": {
+      "verdict": "PASS",
+      "evidence": {
+        "fixture_api_history_read": {
+          "sqlstate": "42501"
+        },
+        "fixture_api_history_write": {
+          "sqlstate": "42501"
+        },
+        "fixture_api_create": {
+          "sqlstate": "42501"
+        },
+        "fixture_api_alter": {
+          "sqlstate": "42501"
+        },
+        "fixture_api_truncate": {
+          "sqlstate": "42501"
+        },
+        "fixture_api_set_role": {
+          "sqlstate": "42501"
+        },
+        "fixture_api_role_change": {
+          "sqlstate": "42501"
+        },
+        "fixture_api_file_read": {
+          "sqlstate": "42501"
+        },
+        "fixture_api_setval": {
+          "sqlstate": "42501"
+        },
+        "fixture_api_2pc": {
+          "sqlstate": "55000"
+        },
+        "fixture_worker_history_read": {
+          "sqlstate": "42501"
+        },
+        "fixture_worker_history_write": {
+          "sqlstate": "42501"
+        },
+        "fixture_worker_create": {
+          "sqlstate": "42501"
+        },
+        "fixture_worker_alter": {
+          "sqlstate": "42501"
+        },
+        "fixture_worker_truncate": {
+          "sqlstate": "42501"
+        },
+        "fixture_worker_set_role": {
+          "sqlstate": "42501"
+        },
+        "fixture_worker_role_change": {
+          "sqlstate": "42501"
+        },
+        "fixture_worker_file_read": {
+          "sqlstate": "42501"
+        },
+        "fixture_worker_setval": {
+          "sqlstate": "42501"
+        },
+        "fixture_worker_2pc": {
+          "sqlstate": "55000"
+        },
+        "backup_write": {
+          "sqlstate": "42501"
+        },
+        "backup_nextval": {
+          "sqlstate": "42501"
+        },
+        "backup_ddl": {
+          "sqlstate": "42501"
+        },
+        "control_write": {
+          "sqlstate": "42501"
+        },
+        "control_role": {
+          "sqlstate": "42501"
+        },
+        "control_set_role": {
+          "sqlstate": "42501"
+        }
+      }
+    },
+    "credential_separation": {
+      "verdict": "FAIL",
+      "error": {
+        "kind": "ValueError",
+        "reason": "swapped secret not refused"
+      }
+    },
+    "child_cleanup": {
+      "verdict": "PASS",
+      "evidence": 5
+    },
+    "dependency_links_cleanup": {
+      "verdict": "PASS",
+      "evidence": {
+        "count": 2,
+        "errors": []
+      }
+    },
+    "staging_cleanup": {
+      "verdict": "PASS"
+    },
+    "owner_pins_after": {
+      "verdict": "PASS",
+      "evidence": 532
+    }
+  },
+  "full_gates": {
+    "R10C-01": "NOT_RUN",
+    "R10C-02": "NOT_RUN",
+    "R10C-03": "NOT_RUN",
+    "R10C-04": "NOT_RUN",
+    "R10C-05": "NOT_RUN",
+    "R10C-06": "NOT_RUN",
+    "R10C-07": "NOT_RUN",
+    "R10C-08": "NOT_RUN",
+    "R10C-09": "NOT_RUN",
+    "R10C-10": "NOT_RUN",
+    "R10C-11": "NOT_RUN",
+    "R10C-12": "NOT_RUN"
+  },
+  "limits": [
+    "fixture only; wide DML not minimum ACL; no full protected admission, witness or scoped executor",
+    "no production secrets isolation, Compose or real provider tests",
+    "seed entrypoint not fenced by broad DML alone; no claim that direct seed with API role is denied",
+    "no graceful drain, no actual HTTP/worker startup, no Kristal roundtrip; restore remains closed"
+  ],
+  "node_runtime": {
+    "version": "v22.11.0",
+    "executable_kind": ".exe",
+    "launcher_kind": ".exe",
+    "launcher_pid_matches": false,
+    "direct_pid_matches": true,
+    "launcher_is_direct_file": false
+  },
+  "postgres": {
+    "pg_dump": "16.13",
+    "pg_restore": "16.13",
+    "server": "16.13"
+  },
+  "error": {
+    "kind": "ValueError",
+    "reason": "swapped secret not refused"
+  },
+  "elapsed_seconds": 33.397,
+  "ended_at": "2026-12-15T15:29:00Z"
+}

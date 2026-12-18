@@ -1,0 +1,23 @@
+{
+  "parent_pack": "Kristal_Operations_Lot10C2_Provisioning_Prisma_ACL_R2_20261215.zip",
+  "parent_pack_sha256": "9ada0d30e207ad91d2f6ce0c7441c40b3eac8e3f980550f06e84f3e1248e4c76",
+  "smartdump": "kOA_71_DOC_ET_CODE_SANS_WIKIS_2026-12-15_10-42-52_8528a521.zip",
+  "divergence_archive": "Kristal_10C2_Divergences_20261215_112037.zip",
+  "reference_count": 532,
+  "unchanged_references": 530,
+  "changes": [
+    {
+      "path": "Kristal/Arketype/arketype/README.md",
+      "before": "1b6e9d4902cbe5944fffcdf3e1def7acfaa5d999e2604fbb37071606771c5cd4",
+      "after": "5cf761aed8c85c787d9ca1a1bfe5fec62a74996c174ef3a080a213b816bfc7f9",
+      "added_text": "\n\n<!-- ekoh-cloture-20261215 -->\n- [EkoH/FakePlant — état de qualification du 15 décembre 2026](docs/24_KRISTAL_EKOH_CLOTURE_2026-12-15.md)\n"
+    },
+    {
+      "path": "Orgo/Orgo/docs/README.md",
+      "before": "731d728ae11e6289aa952ed69dd26da8792e4c67dbc6a27fde4d579a99c1e799",
+      "after": "6e421c97bb25cb0b0224b022dc8cb152d07f2cfd2763d8e934da96e606a4b8b6",
+      "added_text": "\n\n<!-- ekoh-cloture-20261215 -->\n- [EkoH/FakePlant — état de qualification du 15 décembre 2026](Technical-Reference/EKOH_WORK_CLOTURE_2026-12-15.md)\n"
+    }
+  ],
+  "native_run": false
+}

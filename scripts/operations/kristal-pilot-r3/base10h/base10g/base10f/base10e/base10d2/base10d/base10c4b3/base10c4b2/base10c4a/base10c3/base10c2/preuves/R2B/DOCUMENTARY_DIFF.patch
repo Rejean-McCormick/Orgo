@@ -1,0 +1,20 @@
+--- SmartDump/Kristal/Arketype/arketype/README.md
++++ EkoH/Kristal/Arketype/arketype/README.md
+@@ -174,3 +174,7 @@
+ ## Organisation and Operations — PRF-25
+ 
+ [Design contract](contracts/organisation-operations/README.md) and [Wiki source](wiki/Organisation-Operations.md). 19 ARK structures remain unchanged; 25 profiles, 27 recipes, 44 diagrams. Design-only, no native restore capability or release qualification.
++
++
++<!-- ekoh-cloture-20261215 -->
++- [EkoH/FakePlant — état de qualification du 15 décembre 2026](docs/24_KRISTAL_EKOH_CLOTURE_2026-12-15.md)
+--- SmartDump/Orgo/Orgo/docs/README.md
++++ EkoH/Orgo/Orgo/docs/README.md
+@@ -67,3 +67,7 @@
+ ## Vérification des dépôts satellites
+ 
+ - [Contrats, versions et limites de qualification (27 octobre 2026)](Integration-Verification-2026-10-27.md)
++
++
++<!-- ekoh-cloture-20261215 -->
++- [EkoH/FakePlant — état de qualification du 15 décembre 2026](Technical-Reference/EKOH_WORK_CLOTURE_2026-12-15.md)

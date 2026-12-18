@@ -1,0 +1,23 @@
+Source: console PowerShell fournie par l'utilisateur, 15 décembre 2026. Rapport ZIP détaillé non transmis.
+Docker 29.7.2
+credential_separation
+direct_migrate_refused
+api_services
+api_fenced
+worker_services_after_api_fence
+worker_fenced
+source_no_other_clients
+history_still_unchanged
+no_prepared_transactions
+source_snapshot
+read_only_dump
+restore_target_closed
+restore_equal
+source_unchanged
+backup_fenced
+container_removed
+child_cleanup
+owner_pins_after
+PROVISIONING_PRISMA_ACL_FIXTURE_PASS_PRODUCTION_BLOCKED
+Kristal_Operations_Lot10C2_Result_966553297886.zip
+Code de sortie : 0

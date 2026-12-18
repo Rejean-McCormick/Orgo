@@ -1,0 +1,17 @@
+test_acl_history (test_10c2.Tests.test_acl_history) ... ok
+test_acl_target (test_10c2.Tests.test_acl_target) ... ok
+test_acl_unknown_role (test_10c2.Tests.test_acl_unknown_role) ... ok
+test_catalog (test_10c2.Tests.test_catalog) ... ok
+test_catalog_parser (test_10c2.Tests.test_catalog_parser) ... ok
+test_default_acl (test_10c2.Tests.test_default_acl) ... ok
+test_driver_real_child (test_10c2.Tests.test_driver_real_child) ... ok
+test_driver_refuses_arbitrary (test_10c2.Tests.test_driver_refuses_arbitrary) ... ok
+test_ident (test_10c2.Tests.test_ident) ... ok
+test_ident_injection (test_10c2.Tests.test_ident_injection) ... ok
+test_role_lifecycle (test_10c2.Tests.test_role_lifecycle) ... ok
+test_url (test_10c2.Tests.test_url) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.175s
+
+OK

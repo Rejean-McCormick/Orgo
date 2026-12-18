@@ -1,0 +1,9 @@
+# R2 — Qualification sur instantané local borné
+
+R1 bloquée avant toute création de ressources ou adoption : owner_inventory_changed. La sortie opérateur suivante identifie deux sources modifiées (education.contract.ts et education-session-e2e.test.ts) et deux sauvegardes .bak exactement nommées. Le comptage du premier rapport était temporel (1 extra), la sortie suivante en identifie 2.
+
+R2 n'actualise pas les empreintes historiques et ne copie aucun fichier .bak. Seules les deux sources nommées peuvent varier. Leur contenu est gelé en mémoire une fois avant la construction isolée, avec SHA-256 ajouté aux preuves et à l'identité de version du checkpoint. Le code actuel de ces deux fichiers n'a pas été relu par l'assistant ; l'opérateur qualifie sa propre version locale avec les vrais compilation/typecheck/runtime. Le profil Education et Worlds demeure désactivé. Les 548 autres références restent strictes, notamment Prisma, trois migrations, admission/drainage, outils Kristal et tout autre chemin d'écriture. Tout autre nouveau fichier, fichier manquant ou changement inattendu bloque.
+
+Une évolution ultérieure de ces deux fichiers n'annule pas les résultats sur l'instantané effectivement testé ; elle est désignée dans le rapport par live_editable_matches_snapshot=false et les empreintes vivantes. L'adoption installe seulement un nouveau dossier de scripts, sans prétendre qualifier les octets modifiés après la capture. Ne jamais confondre preuve de la fixture et capacité de production.
+
+Exécuter integrate.py comme en R1 dans un nouveau répertoire de pack. Le cycle crée un nouveau conteneur/volume de données synthétiques uniquement. Le pilote R3 du lot 11 ne sera pas touché. Après un PASS et consentement O, seul le nouveau dossier scripts/operations/kristal-pilot est installé.

@@ -75,7 +75,11 @@ test(process.env.ORGO_EDU_E2E_CATALOG?'real Orgo education: Boulangerie security
   const worldsRoot=mustEnv('ORGO_EDU_E2E_WORLDS');
   const draft=JSON.parse(readFileSync(mustEnv('ORGO_EDU_E2E_PLAN'),'utf8'));
   assert.equal(draft.format,'ekole.education-teacher-draft/1');
-  const plan=planSchema.parse(draft.plan);
+  const plan=planSchema.parse({...draft.plan,resources:[
+    {id:'test-ref-boulanger',step_id:'phase-1',title:'Reference test',kind:'reference',text:'RESOURCE_A_ONLY_SYNTHETIC'},
+    {id:'test-ref-fermier',step_id:'phase-2',title:'Reference test',kind:'hint',text:'RESOURCE_B_LOCKED_SYNTHETIC'},
+    {id:'test-ref-comptable',step_id:'phase-3',title:'Reference test',kind:'reference',text:'RESOURCE_C_LOCKED_SYNTHETIC'},
+  ]});
   assert.equal(plan.mission_id,'boulangerie');
   assert.equal(plan.course_id,'qc-pri-ma-006');
   assert.equal(plan.steps.length,3);
@@ -206,6 +210,11 @@ test(process.env.ORGO_EDU_E2E_CATALOG?'real Orgo education: Boulangerie security
     assert.deepEqual(av.fragments.map((x:any)=>x.id),['indice-un']);
     assert.equal(av.plan_hash,undefined);assert.equal(av.case_id,undefined);
     const cv=await get(c.token);assert.equal(cv.fragments.length,0);
+    assert.equal(step(av,'phase-1').resources[0].text,'RESOURCE_A_ONLY_SYNTHETIC');
+    assert.ok(!JSON.stringify(av).includes('RESOURCE_B_LOCKED_SYNTHETIC'));
+    assert.deepEqual(step(cv,'phase-3').resources,[]);
+    assert.deepEqual(step(await get(b.token),'phase-2').resources,[]);
+    assert.equal(step(tv,'phase-2').resources[0].text,'RESOURCE_B_LOCKED_SYNTHETIC');
     await action(c.token,{action:'submit',step_id:'phase-3',text:'Premature'},409);
     await action(a.token,{action:'share_fragment',fragment_id:'indice-deux'},403);
     await action(a.token,{action:'offer_request',offer_id:'defi-boulanger'},403);
@@ -267,6 +276,7 @@ test(process.env.ORGO_EDU_E2E_CATALOG?'real Orgo education: Boulangerie security
     const serializedEvidence=JSON.stringify(evidence);
     for(const actor of [a,b,c])assert.ok(!serializedEvidence.includes(actor.id));
     for(const fragment of plan.fragments)assert.ok(!serializedEvidence.includes(fragment.content));
+    assert.ok(!serializedEvidence.includes('RESOURCE_A_ONLY_SYNTHETIC'));
     log('join-unlocks-canonical-work-close-without-optional-block-and-minimal-evidence');
 
     const draftCancelled=expect(await api(teacher.token,route,'POST',input),201,'Review for cancellation');

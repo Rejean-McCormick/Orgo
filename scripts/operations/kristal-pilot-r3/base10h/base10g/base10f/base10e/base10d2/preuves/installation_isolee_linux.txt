@@ -1,0 +1,9 @@
+Qualification sur copie isolée des 539 références reconstituées et vérifiées.
+BASELINE : 539/539
+Sauvegarde : 13/13
+Adoption : 540/540, ADOPTED
+Vérification sauvegarde : 13/13
+Rollback : 539/539, BASELINE
+Divergence volontaire après rollback : refus sans écrasement
+Références de travail initiales : 539/539 toujours BASELINE
+FULL_ISOLATED_INSTALL_ROLLBACK_PASS

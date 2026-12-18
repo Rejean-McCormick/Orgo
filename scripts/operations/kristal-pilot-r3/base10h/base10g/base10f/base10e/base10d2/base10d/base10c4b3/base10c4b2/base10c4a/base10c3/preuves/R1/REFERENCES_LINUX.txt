@@ -1,0 +1,4 @@
+532 pins reconstituted from SmartDump and two EkoH README files: 532
+Inherited R2B manifest: 51
+Inherited 10C2 harness: 24
+New harness: 12

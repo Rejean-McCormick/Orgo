@@ -1,0 +1,72 @@
+{
+  "Orgo/Orgo/docs/Technical-Reference/TARGET_ARCHITECTURE.md": {
+    "old": "887aa8a0787c821113ee94898f93ba695e5bfb79c3aa15d04aeee8e7ef296142",
+    "new": "de18becdbf9d4c2148114a9e0adfa85bb41a44534ace59696f04212d7ea8174d",
+    "kind": "document"
+  },
+  "Orgo/Orgo/docs/Technical-Reference/LOCAL_VALIDATION.md": {
+    "old": "2413d299b4f0af7d73b6abfeed7065bc90559f5b3ba9dbb772b8dd61cb0bfb56",
+    "new": "e33f833c0b4e05ae503f1cf72285a04c7ed7281a72401ecf8c0574bc737467bb",
+    "kind": "document"
+  },
+  "Orgo/Orgo/docs/Technical-Reference/COMPLETION_DECISIONS.md": {
+    "old": "7ffac08323405ad3a43f5f1d0f9f03fad89441df0b6e82b953232e971bb1148f",
+    "new": "cdf49aaf2375ff46a6c34a5d9649b851f2e8a5550b145ce89fcca3083ecc9fdc",
+    "kind": "document"
+  },
+  "Orgo/Orgo/docs/Technical-Reference/ARCHITECTURE_TO_CODE.md": {
+    "old": "da8732a6cfcaa55709e2649c6ffcf5b91c017fdbeea45c296eae45630fa1d69b",
+    "new": "a3052270bc7619b05e154ccfbf4b252f1771c608be4ca09d78d9fed782073530",
+    "kind": "document"
+  },
+  "Orgo/Orgo/docs/Technical-Reference/IMPLEMENTATION_STATUS.md": {
+    "old": "cf675f841df2fc40d79cc7764800db0f41cd5a07cd6ee7ff1eb95780c63ed3cc",
+    "new": "03967fd0d7a633419bf00375ad540c48f97b640c54880cbd3334b5039e049b39",
+    "kind": "document"
+  },
+  "Orgo/Orgo/docs/ai/INDEX.md": {
+    "old": "50c382c4f4477ec0a0d415886e3d462b5170c32dae00c25d6a500716a5116333",
+    "new": "52c02057d8e7786b14e6b7ba3662d14e612a48dae4c5fcdb89ff35e8dcaf9dea",
+    "kind": "document"
+  },
+  "Orgo/Orgo/apps/api/src/bootstrap.ts": {
+    "old": "735872c6693398c7e5396fafe2eb8683f59d68c513b718490116a73d3b7ca6b6",
+    "new": "431fc8650cd1972d2ef07c3f55eb4bf71450a1564f4935b40c7c8efc9c02dbed",
+    "kind": "source"
+  },
+  "Orgo/Orgo/apps/api/src/main.ts": {
+    "old": "e8bc75a8e75ad59f5f428dca43d0ce49d52998837ae4c05fd2075814371795a9",
+    "new": "03d2960cc955e49b53b3bda7c3b498878fe90010dea0964de14c3de15c21d74a",
+    "kind": "source"
+  },
+  "Orgo/Orgo/apps/api/src/orgo/platform/drain.ts": {
+    "old": null,
+    "new": "57cb70ebde28f8dc10138c188402e66dbc44f39c423133bfd20a298f188d28e4",
+    "kind": "source"
+  },
+  "Orgo/Orgo/apps/api/src/orgo/platform/outbox/worker.service.ts": {
+    "old": "bb98b8935bd6e059137872f73cc540d31209cbb4a3e952fdb6a3ec229d923f2b",
+    "new": "bc8ee61e25496eb3404110850eaf32e3cdc36642509feaf78d594c058dcc2265",
+    "kind": "source"
+  },
+  "Orgo/Orgo/apps/api/src/orgo/platform/protected-protocol.ts": {
+    "old": "ba2127e730eb058f8a41c09cca1feae30745c53d4d06871b5f6f680e8d4b4b7a",
+    "new": "becb70b3dfc4281441fcfdabece42814bd08847f6574d1182598ad36249d2bf2",
+    "kind": "source"
+  },
+  "Orgo/Orgo/apps/api/src/orgo/platform/protected-runtime.ts": {
+    "old": "4953b3673cc5deb7015cbef756338d7987dc1e342e1704ed6e2c365b5ffa1fc7",
+    "new": "ace644b88ff9de68efa61c72bed072dd2063e4e8a49c9a15fff2c49adb506f21",
+    "kind": "source"
+  },
+  "Orgo/Orgo/apps/api/src/orgo/platform/runtime-admission.ts": {
+    "old": "96f9ab7edf051e32031459c5675d9f9de435b5ea4a2112266a144009f162b39f",
+    "new": "da230c73ec83fa3f1ef2cffcbbe27132545651e839fff7f592faa9ce30e9cce8",
+    "kind": "source"
+  },
+  "Orgo/Orgo/apps/api/src/worker.ts": {
+    "old": "385616d9983488d44a52012f6a6f1f073b3f1ebcc78ea90e921e716f9717122b",
+    "new": "a253258407a7ea182ea3c386569f6b11abde06c5fd2e762a1789825b2cfe926c",
+    "kind": "source"
+  }
+}

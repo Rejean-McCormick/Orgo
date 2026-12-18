@@ -1,0 +1,13 @@
+BLOCKED_OR_INCOMPLETE
+pack_integrity: PASS
+base10c3_integrity: PASS
+base10c2_integrity: PASS
+owner_pins_before: PASS
+base10c2_harness: PASS
+base10c3_harness: PASS
+harness_tests: PASS
+compose_template: PASS
+stage: PASS
+docker_cli: FAIL
+staging_cleanup: PASS
+owner_pins_after: PASS

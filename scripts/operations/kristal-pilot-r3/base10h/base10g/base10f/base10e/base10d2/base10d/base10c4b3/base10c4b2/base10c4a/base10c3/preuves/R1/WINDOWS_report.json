@@ -1,0 +1,220 @@
+{
+  "format": "operations-lot10c3/1",
+  "revision": "R1",
+  "status": "BLOCKED_OR_INCOMPLETE",
+  "started_at": "2026-12-15T19:10:10Z",
+  "checks": {
+    "pack_integrity": {
+      "verdict": "PASS",
+      "evidence": 65
+    },
+    "base10c2_integrity": {
+      "verdict": "PASS",
+      "evidence": 51
+    },
+    "owner_pins_before": {
+      "verdict": "PASS",
+      "evidence": 532
+    },
+    "base_harness": {
+      "verdict": "PASS",
+      "evidence": 24
+    },
+    "harness_tests": {
+      "verdict": "PASS",
+      "evidence": 12
+    },
+    "docker_cli": {
+      "verdict": "PASS",
+      "evidence": null
+    },
+    "scram_configuration": {
+      "verdict": "PASS",
+      "evidence": {
+        "local_scram_rules": 2,
+        "host_scram_rules": 5,
+        "other_rules": 0,
+        "parse_errors": 0,
+        "password_encryption": "scram-sha-256"
+      }
+    },
+    "setup": {
+      "verdict": "PASS",
+      "evidence": {
+        "synthetic_rows": 3,
+        "managed_roles": 2,
+        "generation": 1,
+        "foreign_database": true
+      }
+    },
+    "effective_privileges": {
+      "verdict": "PASS",
+      "evidence": {
+        "refusals": {
+          "alter": {
+            "sqlstate": "42501"
+          },
+          "reopen": {
+            "sqlstate": "42501"
+          },
+          "create": {
+            "sqlstate": "42501"
+          },
+          "set_role": {
+            "sqlstate": "42501"
+          },
+          "read": {
+            "sqlstate": "42501"
+          },
+          "publish": {
+            "sqlstate": "42501"
+          },
+          "audit": {
+            "sqlstate": "42501"
+          },
+          "schema": {
+            "sqlstate": "42501"
+          },
+          "data": {
+            "sqlstate": "42501"
+          },
+          "fixture_api": {
+            "sqlstate": "42501"
+          },
+          "fixture_worker": {
+            "sqlstate": "42501"
+          },
+          "fixture_backup": {
+            "sqlstate": "42501"
+          }
+        },
+        "foreign_database_refused": true
+      }
+    },
+    "authority_refusals": {
+      "verdict": "PASS",
+      "evidence": {
+        "foreign_instance": {
+          "sqlstate": "42501"
+        },
+        "old_generation": {
+          "sqlstate": "42501"
+        },
+        "foreign_role": {
+          "sqlstate": "42501"
+        },
+        "admin_role": {
+          "sqlstate": "42501"
+        },
+        "unknown_request": {
+          "sqlstate": "42501"
+        },
+        "injected_subject": {
+          "sqlstate": "42501"
+        },
+        "open_action": {
+          "sqlstate": "42501"
+        },
+        "finish_before_close": {
+          "sqlstate": "55000"
+        },
+        "expired": {
+          "sqlstate": "42501"
+        },
+        "unexpected_membership": {
+          "sqlstate": "55000"
+        }
+      }
+    },
+    "held_sessions": {
+      "verdict": "PASS",
+      "evidence": {
+        "held_sessions": 3,
+        "uncommitted_writes": 2
+      }
+    },
+    "raw_signal_refused": {
+      "verdict": "PASS",
+      "evidence": {
+        "sqlstate": "42501"
+      }
+    },
+    "rollback_and_uncommitted_finish": {
+      "verdict": "PASS",
+      "evidence": {
+        "same_transaction_finish_refused": true,
+        "rollback_preserved_session": true
+      }
+    },
+    "api_close_committed": {
+      "verdict": "PASS",
+      "evidence": {
+        "phase": "CLOSING",
+        "new_connections_refused": true,
+        "old_session_remains": true
+      }
+    },
+    "interruption_state": {
+      "verdict": "PASS",
+      "evidence": null
+    },
+    "api_finish": {
+      "verdict": "FAIL",
+      "error": {
+        "kind": "ProbeFailure",
+        "reason": "fixture_sql_failed",
+        "role": "fixture_control",
+        "tool": "psql",
+        "sqlstates": [
+          "55000"
+        ]
+      }
+    },
+    "fixture_client_cleanup": {
+      "verdict": "PASS",
+      "evidence": true
+    },
+    "owner_pins_after": {
+      "verdict": "PASS",
+      "evidence": 532
+    }
+  },
+  "full_gates": {
+    "R10C-01": "NOT_RUN",
+    "R10C-02": "NOT_RUN",
+    "R10C-03": "NOT_RUN",
+    "R10C-04": "NOT_RUN",
+    "R10C-05": "NOT_RUN",
+    "R10C-06": "NOT_RUN",
+    "R10C-07": "NOT_RUN",
+    "R10C-08": "NOT_RUN",
+    "R10C-09": "NOT_RUN",
+    "R10C-10": "NOT_RUN",
+    "R10C-11": "NOT_RUN",
+    "R10C-12": "NOT_RUN"
+  },
+  "limits": [
+    "synthetic SQL fixture, no real API/Worker/Prisma services in this lot",
+    "administrator is trusted publisher; real witness, signed authority, anti-rollback and physical isolation not implemented",
+    "NOLOGIN is cluster-wide; dedicated identities required; no absolute race-free fencing or drain claim",
+    "SECURITY DEFINER owner trusted; underlying CREATEROLE and pg_signal_backend are broader capabilities",
+    "audit transactional and local; requester can withhold commit; no autonomous enforcement or durable external journal",
+    "10C2 R2B PASS supplied as console transcript only; detailed native ZIP not available"
+  ],
+  "postgres": {
+    "pg_dump": "16.13",
+    "pg_restore": "16.13",
+    "server": "16.13"
+  },
+  "error": {
+    "kind": "ProbeFailure",
+    "reason": "fixture_sql_failed",
+    "role": "fixture_control",
+    "tool": "psql",
+    "sqlstates": [
+      "55000"
+    ]
+  },
+  "elapsed_seconds": 23.011,
+  "ended_at": "2026-12-15T19:10:33Z"
+}

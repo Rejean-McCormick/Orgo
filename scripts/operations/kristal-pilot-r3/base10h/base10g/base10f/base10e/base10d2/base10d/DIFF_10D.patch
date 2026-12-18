@@ -1,0 +1,469 @@
+--- a/apps/api/src/bootstrap.ts
++++ b/apps/api/src/bootstrap.ts
+@@ -1,3 +1,4 @@
++import { drain, DrainClosing } from './orgo/platform/drain';
+ import { fixtureStage, startAdmission, requireAdmission, profile } from './orgo/platform/runtime-admission';
+ import type { Request, Response, NextFunction } from 'express';
+ import { requestTelemetry } from './orgo/platform/telemetry';
+@@ -17,9 +18,19 @@
+   });
+   if (profile()) app.use((req: Request, res: Response, next: NextFunction) => {
+     if (req.method === 'GET' && req.originalUrl === '/health/live') { next(); return; }
+-    void requireAdmission().then(() => next(), () => {
+-      res.status(503).json({ok:false,data:null,error:{code:'ADMISSION_UNAVAILABLE',message:'Admission unavailable',details:{}}});
+-    });
++    const refuse = () => { if(!res.destroyed&&!res.writableEnded)res.status(503).json({ok:false,data:null,error:{code:'ADMISSION_UNAVAILABLE',message:'Admission unavailable',details:{}}}); };
++    void requireAdmission().then(() => {
++      if(res.destroyed||res.writableEnded)return;
++      if(!drain.enabled){next();return;}
++      // The synchronous ticket acquisition is the application cutoff; pending
++      // admission checks cannot enter once DRAINING has been observed.
++      try {
++        const ticket=drain.enter();
++        res.once('finish',()=>drain.leave(ticket,res.statusCode>=500));
++        res.once('close',()=>{if(!res.writableFinished)drain.leave(ticket,true);});
++        try{drain.scope(ticket,()=>next());}catch(e){drain.leave(ticket,true);next(e);}
++      } catch(e){ if(e instanceof DrainClosing)refuse();else next(e); }
++    },refuse);
+   });
+   app.use(requestTelemetry);
+   app.use('/api/v3/ingress/email', json({ limit: '1600kb' }));
+--- a/apps/api/src/main.ts
++++ b/apps/api/src/main.ts
+@@ -1,3 +1,5 @@
++import { drain, monitorDrain } from './orgo/platform/drain';
++import { protectedRequested, protectedObserve } from './orgo/platform/protected-runtime';
+ import { fixtureStage, requireAdmission } from './orgo/platform/runtime-admission';
+ import { createApp } from './bootstrap';
+ async function main() {
+@@ -7,6 +9,7 @@
+   try {
+     await requireAdmission();
+     fixtureStage('api_listen');
++    if(protectedRequested())drain.arm('api');
+     await app.listen(Number(process.env.PORT ?? 21111), process.env.ORGO_BIND_HOST ?? '0.0.0.0');
+   } catch (error) { await app.close(); throw error; }
+   fixtureStage('api_listening');
+@@ -17,6 +20,14 @@
+         ? app.getHttpServer().address().port : Number(process.env.PORT ?? 21111),
+     }),
+   );
++  if(drain.enabled){
++    const outcome=await monitorDrain(protectedObserve);
++    // Close the real Nest/Prisma runtime before the local drain receipt.
++    await app.close();
++    let final=outcome;
++    if(final){try{final=(await protectedObserve())==='DRAINING';}catch{final=false;}}
++    if(!drain.receipt(final))process.exitCode=1;
++  }
+ }
+ main().catch((error) => {
+   fixtureStage('api_failure',error);
+--- /dev/null
++++ b/apps/api/src/orgo/platform/drain.ts
+@@ -0,0 +1,78 @@
++// Cooperative bounded drain for the protected PostgreSQL fixture only.
++// No production enable, no external effects, no assertion about arbitrary SQL.
++import { AsyncLocalStorage } from 'node:async_hooks';
++import { performance } from 'node:perf_hooks';
++import { setTimeout as sleep } from 'node:timers/promises';
++export type DrainState='OPEN'|'DRAINING'|'UNCERTAIN';
++type Ticket={done:boolean};
++type Notice=(event:string,details:Record<string,unknown>)=>void;
++export class DrainClosing extends Error {constructor(){super('Admission closed for drain');this.name='DrainClosing';}}
++export class DrainTracker {
++  private storage=new AsyncLocalStorage<Ticket>();
++  private tickets=new Set<Ticket>();
++  private _enabled=false;
++  private _state:DrainState='OPEN';
++  private purpose:'api'|'worker'|undefined;
++  private deadline=Infinity;
++  private receipted=false;
++  private notify:Notice;private now:()=>number;private budget:number;
++  constructor(notify:Notice=()=>{},now=()=>performance.now(),budget=25000){this.notify=notify;this.now=now;this.budget=budget;}
++  get enabled(){return this._enabled;}
++  get state(){return this._state;}
++  get active(){return this.tickets.size;}
++  arm(purpose:'api'|'worker'){if(this._enabled)throw new Error('drain already armed');this.purpose=purpose;this._enabled=true;}
++  isOpen(){return this._state==='OPEN';}
++  hasPermit(){const t=this.storage.getStore();return !!t&&!t.done&&this.tickets.has(t);}
++  enter():Ticket{
++    if(!this._enabled||!this.isOpen())throw new DrainClosing();
++    const t={done:false};this.tickets.add(t);return t;
++  }
++  scope<T>(ticket:Ticket,fn:()=>T):T{
++    if(ticket.done||!this.tickets.has(ticket))throw new DrainClosing();
++    return this.storage.run(ticket,fn);
++  }
++  leave(ticket:Ticket,uncertain=false){
++    if(ticket.done||!this.tickets.delete(ticket))return;
++    ticket.done=true;
++    if(uncertain)this.fail();
++  }
++  begin(){
++    if(this._state!=='OPEN')return;
++    this._state='DRAINING';this.deadline=this.now()+this.budget;
++    this.notify('orgo.drain.closed',{purpose:this.purpose,active:this.active});
++  }
++  fail(){
++    if(this._state==='UNCERTAIN')return;
++    this._state='UNCERTAIN';this.notify('orgo.drain.uncertain',{purpose:this.purpose,active:this.active});
++  }
++  outcome():boolean|undefined{
++    if(this.state==='DRAINING'&&this.now()>=this.deadline)this.fail();
++    if(this.state==='UNCERTAIN')return false;
++    if(this.state==='DRAINING'&&this.active===0)return true;
++    return undefined;
++  }
++  receipt(ok:boolean){
++    if(this.receipted)throw new Error('duplicate drain receipt');
++    this.receipted=true;
++    const clean=ok&&this.outcome()===true;
++    if(!clean)this.fail();
++    this.notify(clean?'orgo.drain.local_drained':'orgo.drain.local_incomplete',{purpose:this.purpose,active:this.active});
++    return clean;
++  }
++}
++export const drain=new DrainTracker((event,details)=>console.log(JSON.stringify({event,...details})));
++export async function monitorDrain(observe:()=>Promise<unknown>,tracker=drain):Promise<boolean>{
++  for(;;){
++    try{await observe();}catch{tracker.fail();}
++    const outcome=tracker.outcome();if(outcome!==undefined)return outcome;
++    await sleep(250);
++  }
++}
++export async function runUnit<T>(authorize:()=>Promise<void>,work:()=>Promise<T>,tracker=drain):Promise<T>{
++  await authorize();
++  if(!tracker.enabled)return work();
++  const t=tracker.enter();
++  try{return await tracker.scope(t,work);}
++  catch(e){tracker.leave(t,true);throw e;}
++  finally{tracker.leave(t);}
++}
+--- a/apps/api/src/orgo/platform/outbox/worker.service.ts
++++ b/apps/api/src/orgo/platform/outbox/worker.service.ts
+@@ -1,4 +1,5 @@
+-import { requireWorker, denyFixtureProvider, AdmissionDenied } from '../runtime-admission';
++import { drain } from '../drain';
++import { requireWorker, permitWorkerClaim, denyFixtureProvider, AdmissionDenied } from '../runtime-admission';
+ import { deliverHttpChannel } from '../../modules/communications/channels/http-delivery';
+ import { Inject } from '@nestjs/common';
+ import { Injectable } from '@nestjs/common';
+@@ -37,7 +38,7 @@
+     @Inject(IdentityService) private readonly identity: IdentityService,
+   ) {}
+   async claim(): Promise<OutboxMessage | undefined> {
+-    await requireWorker();
++    if(!(await permitWorkerClaim())||(drain.enabled&&!drain.isOpen()))return undefined;
+     const token = randomUUID();
+     const rows = await this.db.$queryRaw<OutboxMessage[]>`
+       WITH candidate AS (
+@@ -73,7 +74,7 @@
+   ) {
+     return this.db.$transaction(
+       async (tx) => {
+-        if (!(await this.owned(tx, message))) return false;
++        if (!(await this.owned(tx, message))) { if(drain.enabled)drain.fail(); return false; }
+         if (effect) await effect(tx);
+         await tx.outboxMessage.update({
+           where: { id: message.id },
+@@ -266,8 +267,9 @@
+     } else throw new DeliveryError('UNKNOWN_MESSAGE_TYPE', false);
+   }
+   async handle(message: OutboxMessage) {
++    const renewals=new Set<Promise<unknown>>();
+     const heartbeat = setInterval(() => {
+-      void requireWorker().then(() => this.db.outboxMessage
++      const renewal=requireWorker().then(() => this.db.outboxMessage
+         .updateMany({
+           where: {
+             id: message.id,
+@@ -276,12 +278,14 @@
+           },
+           data: { locked_until: new Date(Date.now() + 60000) },
+         })
+-        ).catch(() => {});
++        ).then(result=>{if(drain.enabled&&result.count!==1)drain.fail();}).catch(() => { if(drain.enabled)drain.fail(); });
++      if(drain.enabled){renewals.add(renewal);void renewal.finally(()=>renewals.delete(renewal));}
+     }, 20000);
+     heartbeat.unref();
+     try {
+       await this.deliver(message);
+     } catch (error) {
++      if(drain.enabled){drain.fail();throw error;}
+       if (error instanceof AdmissionDenied) throw error;
+       const code =
+         error instanceof DeliveryError || error instanceof DomainError
+@@ -292,7 +296,7 @@
+         (error instanceof DeliveryError && !error.retryable) ||
+         (error instanceof DomainError && error.status < 500);
+       await this.db.$transaction(async (tx) => {
+-        if (!(await this.owned(tx, message))) return;
++        if (!(await this.owned(tx, message))) { if(drain.enabled)drain.fail(); return; }
+         await tx.outboxMessage.update({
+           where: { id: message.id },
+           data: {
+@@ -341,6 +345,8 @@
+       );
+     } finally {
+       clearInterval(heartbeat);
++      // The old timer had a detached SQL renewal; include it in the admitted tick.
++      if(drain.enabled)await Promise.allSettled([...renewals]);
+     }
+   }
+   async tick() {
+--- a/apps/api/src/orgo/platform/protected-protocol.ts
++++ b/apps/api/src/orgo/platform/protected-protocol.ts
+@@ -47,7 +47,8 @@
+  const b=c.binding;
+  return 'postgresql://'+encodeURIComponent(b.role)+':'+encodeURIComponent(c.password)+'@127.0.0.1:'+c.port+'/'+b.database+'?connection_limit=2&connect_timeout=5&pool_timeout=5';
+ }
+-export function verifyDecision(raw:unknown,r:Challenge4B,c:Config4B,now:number,last:number):number{
++export type RuntimeDecision = 'ACTIVE'|'DRAINING';
++function verifyObservation(raw:unknown,r:Challenge4B,c:Config4B,now:number,last:number,allowDrain=false):{number:number;state:RuntimeDecision|'MAINTENANCE'}{
+  const env=record(raw);exact(env,['body','signature']);
+  demand(typeof env.body==='string'&&env.body.length<=12000&&/^[A-Za-z0-9_-]+$/.test(env.body)&&typeof env.signature==='string'&&/^[A-Za-z0-9_-]{86}$/.test(env.signature));
+  const bytes=Buffer.from(env.body,'base64url');demand(verify(null,bytes,createPublicKey(c.publicKey),Buffer.from(env.signature,'base64url')));
+@@ -57,8 +58,11 @@
+  demand(d.keyId===c.keyId&&integer(d.number)&&Number(d.number)>last&&integer(d.issued)&&integer(d.expires));
+  demand(Number(d.issued)<=now&&now<Number(d.expires)&&now-Number(d.issued)<=4000&&Number(d.expires)-Number(d.issued)<=4000);
+  const maintenance=r.purpose==='migrate'||r.purpose==='seed';
+- demand(d.state===(maintenance?'MAINTENANCE':'ACTIVE')&&d.anchored===true&&d.pending===false&&d.predecessorFenced===true&&d.approvalConsumed===true&&d.sqlGranted===true&&d.quarantine===false&&d.operationConsumed===(r.phase==='consume'));
+- return Number(d.number);
++ demand((d.state===(maintenance?'MAINTENANCE':'ACTIVE')||(!maintenance&&allowDrain&&r.phase==='check'&&d.state==='DRAINING'))&&d.anchored===true&&d.pending===false&&d.predecessorFenced===true&&d.approvalConsumed===true&&d.sqlGranted===true&&d.quarantine===false&&d.operationConsumed===(r.phase==='consume'));
++ return {number:Number(d.number),state:d.state as RuntimeDecision|'MAINTENANCE'};
++}
++export function verifyDecision(raw:unknown,r:Challenge4B,c:Config4B,now:number,last:number):number{
++ return verifyObservation(raw,r,c,now,last).number;
+ }
+ export async function transport(c:Config4B,r:Challenge4B):Promise<unknown>{
+  const res=await fetch(c.endpoint,{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+c.token},body:JSON.stringify(r),redirect:'error',signal:AbortSignal.timeout(1800)});
+@@ -69,24 +73,31 @@
+  return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+ }
+ export class ProtectedGate{
+- private closed=false;private last=0;private serial:Promise<void>=Promise.resolve();private consumed=false;
++ private closed=false;private last=0;private serial:Promise<void>=Promise.resolve();private consumed=false;private activeSeen=false;private draining=false;
+  private wall=Date.now();private mono=performance.now();
+  readonly config:Config4B;
+  private ask:(c:Config4B,r:Challenge4B)=>Promise<unknown>;
+  constructor(c:Config4B,ask=transport){this.config=c;this.ask=ask;}
+  close(){this.closed=true;}
+- check(phase:'check'|'consume'='check'):Promise<void>{
++ check(phase:'check'|'consume'='check'):Promise<void>{return this.enqueue(phase,false).then(()=>{});}
++ observe():Promise<RuntimeDecision>{if(!['api','worker'].includes(this.config.binding.purpose)){this.close();return Promise.reject(new ProtectedDenied());}return this.enqueue('check',true) as Promise<RuntimeDecision>;}
++ private enqueue(phase:'check'|'consume',allowDrain:boolean):Promise<RuntimeDecision|'MAINTENANCE'>{
+   const action=this.serial.then(async()=>{
+    try{
+     demand(!this.closed&&!this.consumed);
+     demand(phase==='check'||['migrate','seed'].includes(this.config.binding.purpose));
+     demand(Math.abs((Date.now()-this.wall)-(performance.now()-this.mono))<1000);
+     const r:Challenge4B={...this.config.binding,nonce:randomUUID(),phase};
+-    this.last=verifyDecision(await this.ask(this.config,r),r,this.config,Date.now(),this.last);
++    const d=verifyObservation(await this.ask(this.config,r),r,this.config,Date.now(),this.last,allowDrain&&this.activeSeen);
++    demand(!this.draining||d.state==='DRAINING');
++    if(d.state==='ACTIVE')this.activeSeen=true;
++    if(d.state==='DRAINING')this.draining=true;
++    this.last=d.number;
+     demand(!this.closed&&Math.abs((Date.now()-this.wall)-(performance.now()-this.mono))<1000);
+     if(phase==='consume')this.consumed=true;
++    return d.state;
+    }catch{this.closed=true;throw new ProtectedDenied();}
+   });
+-  this.serial=action.catch(()=>{});return action;
++  this.serial=action.then(()=>{},()=>{});return action;
+  }
+ }
+--- a/apps/api/src/orgo/platform/protected-runtime.ts
++++ b/apps/api/src/orgo/platform/protected-runtime.ts
+@@ -1,3 +1,4 @@
++import { drain, DrainClosing } from './drain';
+ import { ProtectedGate, loadConfig, dsn, demand, requested, Purpose4B, ProtectedDenied, MODE } from './protected-protocol';
+ import type { PrismaClient } from '@prisma/client';
+ let gate:ProtectedGate|undefined;
+@@ -6,7 +7,7 @@
+ let configPath:string|undefined;
+ export function protectedRequested(){return !!gate||requested();}
+ export function protectedEvent(event:string,stage:string){console.log(JSON.stringify({event,stage}));}
+-export function closeProtected(){gate?.close();}
++export function closeProtected(){gate?.close();if(drain.enabled)drain.fail();}
+ export async function protectedIdentity(db:PrismaClient){
+  demand(gate);
+  const b=gate.config.binding;
+@@ -40,9 +41,33 @@
+   protectedEvent('orgo.protected.probe_ok',purpose);
+  }catch{closeProtected();protectedEvent('orgo.protected.denied',stage);throw new ProtectedDenied();}
+ }
++function runtimeGate(purpose?:Purpose4B){
++ demand(initialized&&gate&&(!purpose||purpose===gate.config.binding.purpose));
++ demand(process.env.ORGO_ADMISSION_PROFILE===MODE&&process.env.ORGO_PROTECTED_CONFIG===configPath&&process.env.DATABASE_URL===dsn(gate.config));
++ return gate;
++}
++// Only an already running, identity-verified API or Worker can observe DRAINING.
++export async function protectedObserve(purpose?:Purpose4B){
++ try{
++  demand(drain.enabled&&drain.state!=='UNCERTAIN');
++  const current=runtimeGate(purpose);
++  demand(current.config.binding.purpose==='api'||current.config.binding.purpose==='worker');
++  const state=await current.observe();
++  if(state==='DRAINING')drain.begin();
++  demand(drain.outcome()!==false);
++  return state;
++ }catch{closeProtected();protectedEvent('orgo.protected.denied','runtime');throw new ProtectedDenied();}
++}
+ export async function protectedRequire(purpose?:Purpose4B){
+- try{demand(initialized&&gate&&(!purpose||purpose===gate.config.binding.purpose));demand(process.env.ORGO_ADMISSION_PROFILE===MODE&&process.env.ORGO_PROTECTED_CONFIG===configPath&&process.env.DATABASE_URL===dsn(gate.config));await gate.check();}
+- catch{closeProtected();protectedEvent('orgo.protected.denied','runtime');throw new ProtectedDenied();}
++ try{
++  runtimeGate(purpose);
++  if(!drain.enabled){await runtimeGate(purpose).check();return;}
++  const state=await protectedObserve();
++  if(state==='DRAINING'&&!drain.hasPermit())throw new DrainClosing();
++ }catch(error){
++  if(error instanceof DrainClosing)throw error;
++  closeProtected();protectedEvent('orgo.protected.denied','runtime');throw new ProtectedDenied();
++ }
+ }
+ export async function consumeMaintenance(purpose:'migrate'|'seed'){
+  await protectedRequire(purpose);demand(gate);await gate.check('consume');maintenanceConsumed=purpose;protectedEvent('orgo.protected.maintenance_consumed',purpose);
+--- a/apps/api/src/orgo/platform/runtime-admission.ts
++++ b/apps/api/src/orgo/platform/runtime-admission.ts
+@@ -1,7 +1,8 @@
++import { DrainClosing, drain } from './drain';
+ import { failureFacts } from './failure-facts';
+ import { PrismaClient } from '@prisma/client';
+ import { AdmissionDenied, binding, fixtureGate, Gate, profile as legacyProfile, Purpose } from './admission';
+-import { protectedRequested, protectedRequire, protectedIdentity, closeProtected } from './protected-runtime';
++import { protectedRequested, protectedRequire, protectedIdentity, protectedObserve, closeProtected } from './protected-runtime';
+ export function profile(): boolean { return protectedRequested() || legacyProfile(); }
+ let gate: Gate | undefined;
+ let started = false;
+@@ -61,13 +62,13 @@
+ }
+ export async function requireAdmission(): Promise<void> {
+   if (!profile()) return;
+-  if (protectedRequested()) { try { await protectedRequire(); return; } catch { refuse(); } }
++  if (protectedRequested()) { try { await protectedRequire(); return; } catch (e) { if(e instanceof DrainClosing)throw e; refuse(); } }
+   if (!started || !gate) refuse();
+   await gate.check();
+ }
+ export async function requireWorker(): Promise<void> {
+   if (!profile()) return;
+-  if (protectedRequested()) { try { await protectedRequire('worker'); return; } catch { refuse(); } }
++  if (protectedRequested()) { try { await protectedRequire('worker'); return; } catch (e) { if(e instanceof DrainClosing)throw e; refuse(); } }
+   if (gate?.expected.purpose !== 'worker') refuse();
+   await requireAdmission();
+ }
+@@ -75,3 +76,10 @@
+   await requireWorker();
+   if (profile()) refuse(); // fixture never calls a real provider
+ }
++
++// A claim is a new unit. A previously admitted tick is not carte blanche for new claims.
++export async function permitWorkerClaim():Promise<boolean>{
++ if(!drain.enabled){await requireWorker();return true;}
++ try{return await protectedObserve('worker')==='ACTIVE'&&drain.isOpen();}
++ catch{refuse();}
++}
+--- a/apps/api/src/worker.ts
++++ b/apps/api/src/worker.ts
+@@ -1,3 +1,5 @@
++import { drain, DrainClosing, monitorDrain, runUnit } from './orgo/platform/drain';
++import { protectedRequested, protectedObserve } from './orgo/platform/protected-runtime';
+ import { fixtureStage, startAdmission, requireWorker, AdmissionDenied } from './orgo/platform/runtime-admission';
+ import { ProcessManager } from './orgo/modules/orchestration/process-manager.service';
+ import { Database } from './orgo/platform/database';
+@@ -32,13 +34,15 @@
+   process.once('SIGINT', () => {
+     stop = true;
+   });
++  let monitor:Promise<boolean>|undefined;
++  if(protectedRequested()){drain.arm('worker');monitor=monitorDrain(protectedObserve);}
++  let finished=false;
+   try {
+-  while (!stop) {
++  while (!stop && (!drain.enabled||drain.isOpen())) {
+     let stage = 'heartbeat';
+     try {
+       if (Date.now() - lastProcess >= 5000) {
+-        await requireWorker();
+-        await db.workerHeartbeat.upsert({
++        await runUnit(requireWorker,async()=>{await db.workerHeartbeat.upsert({
+           where: { id: workerId },
+           create: {
+             id: workerId,
+@@ -46,26 +50,18 @@
+             started_at: startedAt,
+           },
+           update: { last_seen_at: new Date() },
+-        });
++        });});
+         stage = 'processes';
+-        await requireWorker();
+-        await processes.tick();
++        await runUnit(requireWorker,()=>processes.tick());
+         if (Date.now() - lastCleanup > 3600000) {
+           stage = 'cleanup';
+           const before = new Date(Date.now() - 86400000);
+-          await requireWorker();
+-        await db.rateLimitBucket.deleteMany({
+-            where: { window_start: { lt: before } },
+-          });
+-          await requireWorker();
+-        await db.oidcAttempt.deleteMany({
+-            where: { expires_at: { lt: before } },
+-          });
+-          await requireWorker();
+-        await db.workerHeartbeat.deleteMany({
+-            where: {
+-              last_seen_at: { lt: new Date(Date.now() - 7 * 86400000) },
+-            },
++          await runUnit(requireWorker,async()=>{
++            await db.rateLimitBucket.deleteMany({where:{window_start:{lt:before}}});
++            await requireWorker();
++            await db.oidcAttempt.deleteMany({where:{expires_at:{lt:before}}});
++            await requireWorker();
++            await db.workerHeartbeat.deleteMany({where:{last_seen_at:{lt:new Date(Date.now()-7*86400000)}}});
+           });
+           lastCleanup = Date.now();
+         }
+@@ -73,14 +69,14 @@
+       }
+       if (Date.now() - lastEscalation >= 30000) {
+         stage = 'escalation';
+-        await requireWorker();
+-        await escalation.tick();
++        await runUnit(requireWorker,()=>escalation.tick());
+         lastEscalation = Date.now();
+       }
+       stage = 'outbox';
+-      await requireWorker();
+-        if (!(await worker.tick())) await setTimeout(1000);
++      if (!(await runUnit(requireWorker,()=>worker.tick()))) await setTimeout(1000);
+     } catch (error) {
++      if(error instanceof DrainClosing&&drain.state==='DRAINING')break;
++      if(drain.enabled&&drain.state==='UNCERTAIN')throw error;
+       if (error instanceof AdmissionDenied) throw error;
+       console.error(JSON.stringify({ event: 'orgo.worker.tick_failed',
+         ...(process.env.ORGO_KOALI_FAILURE_DIAGNOSTICS === '1' ? { stage, ...failureFacts(error) } : {}),
+@@ -88,7 +84,19 @@
+       await setTimeout(2000);
+     }
+   }
+-  } finally { await app.close(); }
++  if(monitor){
++    if(stop&&drain.state==='OPEN')drain.fail();
++    finished=await monitor;
++  }
++  } finally {
++    if(drain.enabled&&!finished)drain.fail();
++    if(monitor)await monitor;
++    await app.close();
++    if(drain.enabled){
++      if(finished){try{finished=(await protectedObserve())==='DRAINING';}catch{finished=false;}}
++      if(!drain.receipt(finished))process.exitCode=1;
++    }
++  }
+ }
+ main().catch((error) => {
+   fixtureStage('worker_failure',error);

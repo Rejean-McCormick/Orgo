@@ -1,0 +1,21 @@
+{
+  "services": {
+    "postgres": {
+      "image": "${FIXTURE_IMAGE:?local image required}",
+      "pull_policy": "never",
+      "environment": {
+        "POSTGRES_DB": "fixture_source",
+        "POSTGRES_USER": "fixture",
+        "POSTGRES_PASSWORD": "${FIXTURE_BOOTSTRAP_PASSWORD:?fixture secret required}",
+        "POSTGRES_HOST_AUTH_METHOD": "scram-sha-256",
+        "POSTGRES_INITDB_ARGS": "--auth-host=scram-sha-256 --auth-local=scram-sha-256"
+      },
+      "command": ["-c", "listen_addresses=*", "-c", "timezone=UTC", "-c", "password_encryption=scram-sha-256", "-c", "lc_messages=C", "-c", "max_prepared_transactions=0"],
+      "ports": [{"target": 5432, "published": "0", "protocol": "tcp", "host_ip": "127.0.0.1"}],
+      "tmpfs": ["/var/lib/postgresql/data:rw,size=768m", "/tmp:rw,size=256m"],
+      "restart": "no",
+      "labels": {"koa.operations.fixture": "lot10c4a"}
+    }
+  },
+  "networks": {"default": {"driver": "bridge"}}
+}

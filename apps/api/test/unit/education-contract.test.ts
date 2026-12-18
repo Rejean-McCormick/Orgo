@@ -38,3 +38,20 @@ test('education teams keep primary owner, require distinct participants and cap 
  assert.equal(actionSchema.safeParse({action:'reteam',role:'a',members:[c],revision:1,reviewed_transfer:true}).success,true);
  assert.equal(actionSchema.safeParse({action:'reteam',role:'a',members:[c],revision:1,reviewed_transfer:false}).success,false);
 });
+
+test('education resources are optional, scoped to a valid step, and strictly typed',()=>{
+ const p=fixture();assert.equal('resources' in p,false);
+ const item={id:'resource-1',step_id:'s-a',title:'Public',kind:'youtube',video_id:'0123456789A'};
+ const q=planSchema.parse({...p,resources:[item]});assert.doesNotThrow(()=>validatePlan(q,assignment));
+ assert.equal(planSchema.safeParse({...p,resources:[{...item,url:'https://example.test'}]}).success,false);
+ assert.throws(()=>validatePlan(planSchema.parse({...p,resources:[{...item,step_id:'missing'}]}),assignment));
+ assert.throws(()=>validatePlan(planSchema.parse({...p,resources:[item,item]}),assignment));
+ const k={id:'resource-2',step_id:'s-a',title:'Kristal',kind:'kristal',url:'https://example.test/kristals-publics/?k=reference&r=1'};
+ assert.equal(planSchema.safeParse({...p,resources:[k]}).success,true);
+ for(const url of ['javascript:alert(1)','https://user@example.test/kristals-publics/?k=reference&r=1','https://example.test/kristals-publics/?k=a&r=1&learner=secret','https://example.test/other?k=a&r=1','https://example.test/kristals-publics/?k=a&k=b&r=1','https://example.test/kristals-publics/?k=a&r=1#private']){
+   assert.equal(planSchema.safeParse({...p,resources:[{...k,url}]}).success,false,url);
+ }
+ const team={id:'resource-3',step_id:'s-a',title:'Collaboration',kind:'team',role:'b',text:'Demande une explication'};
+ assert.doesNotThrow(()=>validatePlan(planSchema.parse({...p,resources:[team]}),assignment));
+ assert.throws(()=>validatePlan(planSchema.parse({...p,resources:[{...team,role:'a'}]}),assignment));
+});

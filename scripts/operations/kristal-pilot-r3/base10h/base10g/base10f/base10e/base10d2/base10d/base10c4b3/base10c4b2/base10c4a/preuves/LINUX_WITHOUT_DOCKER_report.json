@@ -1,0 +1,101 @@
+{
+  "format": "operations-lot10c4a/1",
+  "revision": "R1",
+  "status": "BLOCKED_OR_INCOMPLETE",
+  "started_at": "2026-12-15T20:21:58Z",
+  "checks": {
+    "pack_integrity": {
+      "verdict": "PASS",
+      "evidence": 80
+    },
+    "base10c3_integrity": {
+      "verdict": "PASS",
+      "evidence": 72
+    },
+    "base10c2_integrity": {
+      "verdict": "PASS",
+      "evidence": 51
+    },
+    "owner_pins_before": {
+      "verdict": "PASS",
+      "evidence": 532
+    },
+    "base10c2_harness": {
+      "verdict": "PASS",
+      "evidence": 24
+    },
+    "base10c3_harness": {
+      "verdict": "PASS",
+      "evidence": 18
+    },
+    "harness_tests": {
+      "verdict": "PASS",
+      "evidence": 18
+    },
+    "compose_template": {
+      "verdict": "PASS",
+      "evidence": {
+        "services": [
+          "postgres"
+        ],
+        "api_worker_defined": false,
+        "host_mounts": 0,
+        "restart": "no",
+        "network": "project bridge",
+        "publish": "127.0.0.1:ephemeral"
+      }
+    },
+    "stage": {
+      "verdict": "PASS",
+      "evidence": {
+        "migrations": 2,
+        "tables": 78,
+        "types": 40,
+        "sequences": 3,
+        "functions": 5
+      }
+    },
+    "docker_cli": {
+      "verdict": "FAIL",
+      "error": {
+        "kind": "ValueError",
+        "reason": "Docker CLI absent"
+      }
+    },
+    "staging_cleanup": {
+      "verdict": "PASS"
+    },
+    "owner_pins_after": {
+      "verdict": "PASS",
+      "evidence": 532
+    }
+  },
+  "full_gates": {
+    "R10C-01": "NOT_RUN",
+    "R10C-02": "NOT_RUN",
+    "R10C-03": "NOT_RUN",
+    "R10C-04": "NOT_RUN",
+    "R10C-05": "NOT_RUN",
+    "R10C-06": "NOT_RUN",
+    "R10C-07": "NOT_RUN",
+    "R10C-08": "NOT_RUN",
+    "R10C-09": "NOT_RUN",
+    "R10C-10": "NOT_RUN",
+    "R10C-11": "NOT_RUN",
+    "R10C-12": "NOT_RUN"
+  },
+  "limits": [
+    "Compose fixture database only; no API/Worker container or production profile; actual services invoked in isolated host probes",
+    "admin is fixture publisher; real witness, credentials isolation, authority rollback and autonomous fencing remain open",
+    "bridge network and ephemeral loopback port, not an egress or hostile local user sandbox",
+    "wide DML permissions; no graceful drain or external effect reconciliation",
+    "selective archive schemas public and insights only; no authority export, no Kristal roundtrip, no activation",
+    "no adoption or changes to historical deployment"
+  ],
+  "error": {
+    "kind": "ValueError",
+    "reason": "Docker CLI absent"
+  },
+  "elapsed_seconds": 1.144,
+  "ended_at": "2026-12-15T20:21:59Z"
+}

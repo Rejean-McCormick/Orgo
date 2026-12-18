@@ -1,0 +1,57 @@
+/* Scoped composition for the qualified education route. Never imports the standalone Facet demo. */
+.edu-session.koa-facet{display:block;max-width:none;margin:0;padding:0;min-height:100vh;color:var(--koa-text);background:var(--koa-canvas);font:var(--koa-facet-body)/1.55 var(--koa-font-ui)}
+.edu-session *{box-sizing:border-box}
+.edu-session [hidden]{display:none!important}
+.edu-session .edu-shell{max-width:1280px;margin:auto;padding:var(--koa-space5)}
+.edu-session .edu-header{display:flex;justify-content:space-between;align-items:center;gap:var(--koa-space3);flex-wrap:wrap;padding:var(--koa-space3) max(var(--koa-space4),calc((100vw - 1232px)/2));background:var(--koa-surface);border-bottom:1px solid var(--koa-line)}
+.edu-session .edu-brand{display:flex;align-items:center;gap:var(--koa-space2);font-weight:650;text-decoration:none;color:var(--koa-text)}
+.edu-session .edu-brand img{width:48px;height:27px;object-fit:contain;background:var(--koa-brand-on-primary);border-radius:var(--koa-radius-small);padding:3px 4px}
+.edu-session .edu-brand small,.edu-session .edu-muted{color:var(--koa-muted);font-weight:400}
+.edu-session .edu-header-actions{display:flex;flex-wrap:wrap;gap:var(--koa-space2);align-items:center}
+.edu-session h1{font-size:var(--koa-facet-display);line-height:1.2;letter-spacing:-.025em;margin:0 0 var(--koa-space4);font-weight:650}
+.edu-session h2{font-size:var(--koa-facet-section);line-height:1.25;margin:0 0 var(--koa-space3)}
+.edu-session h3{font-size:var(--koa-facet-title);line-height:1.25;margin:0 0 var(--koa-space2);overflow-wrap:anywhere;color:var(--koa-text)}
+.edu-session h4{font-size:var(--koa-facet-body);font-weight:650;margin:0 0 var(--koa-space2)}
+.edu-session p{margin:0 0 var(--koa-space3);overflow-wrap:anywhere;white-space:pre-line}
+.edu-session .edu-card{margin:0 0 var(--koa-space4);padding:var(--koa-space5);overflow-wrap:anywhere}
+.edu-session .edu-card:last-child{margin-bottom:0}
+.edu-session .edu-teacher-grid,.edu-session .edu-learner-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(288px,1fr);gap:var(--koa-facet-gap);align-items:start}
+.edu-session .edu-activities,.edu-session .edu-context{min-width:0}
+.edu-session label{display:block;font-weight:600;margin:var(--koa-space3) 0;overflow-wrap:anywhere}
+.edu-session input:not([type=checkbox]),.edu-session select,.edu-session textarea{display:block;width:100%;max-width:100%;min-height:var(--koa-target-size);border:1px solid var(--koa-control-line);border-radius:var(--koa-facet-control-radius);padding:var(--koa-space3);font:inherit;background:var(--koa-surface);color:var(--koa-text);margin-top:var(--koa-space1)}
+.edu-session textarea{resize:vertical}
+.edu-session input[type=checkbox]{width:18px;height:18px;vertical-align:middle;margin-inline-end:var(--koa-space2);accent-color:var(--koa-brand-primary)}
+.edu-session .facet-action{min-height:var(--koa-target-size);margin:var(--koa-space1) var(--koa-space1) var(--koa-space1) 0;white-space:normal;max-width:100%;text-align:center;font-size:.9375rem}
+.edu-session .facet-action[aria-pressed=true]{background:var(--koa-selection);color:var(--koa-text);border-color:var(--koa-focus)}
+.edu-session .facet-action:disabled{cursor:not-allowed;opacity:1;background:var(--koa-raised);border-color:var(--koa-line);color:var(--koa-muted)}
+.edu-session :focus-visible{outline:2px solid var(--koa-focus);outline-offset:3px}
+.edu-session a:not(.facet-action):not(.edu-brand){color:var(--koa-focus);text-decoration:underline}
+.edu-session .edu-error{border:1px solid var(--koa-status-danger);color:var(--koa-status-danger);background:var(--koa-surface);border-radius:var(--koa-facet-control-radius);padding:var(--koa-space3)}
+.edu-session .edu-state{color:var(--koa-muted);font-size:var(--koa-facet-meta)}
+.edu-session .edu-instruction{margin:var(--koa-space3) 0}
+.edu-session aside,.edu-session .edu-audio{padding:var(--koa-space3);border:1px solid var(--koa-line);border-radius:var(--koa-facet-control-radius);background:var(--koa-raised);margin:var(--koa-space3) 0}
+.edu-session .edu-audio-controls{display:flex;flex-wrap:wrap;gap:var(--koa-space2);align-items:end}
+.edu-session .edu-audio-controls label{margin:0;max-width:108px}
+.edu-session .edu-audio-controls select{padding:var(--koa-space2)}
+.edu-session details{margin:var(--koa-space3) 0}
+.edu-session summary{cursor:pointer;min-height:var(--koa-target-size);padding:var(--koa-space2) 0;font-weight:650}
+.edu-session .edu-resources{border-top:1px solid var(--koa-line);margin-top:var(--koa-space4);padding-top:var(--koa-space3)}
+.edu-session .edu-resource{margin:0;border-bottom:1px solid var(--koa-line);padding:var(--koa-space2)}
+.edu-session .edu-resource summary small{display:block;font-weight:400;font-size:var(--koa-facet-meta);color:var(--koa-muted)}
+.edu-session .edu-resource summary:hover{background:var(--koa-selection)}
+.edu-session .edu-resource-editor{padding:var(--koa-space3);border:1px solid var(--koa-line);border-radius:var(--koa-facet-radius)}
+.edu-session .edu-editor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--koa-space3)}
+.edu-session .edu-editor-row{padding:var(--koa-space2);border-bottom:1px solid var(--koa-line)}
+.edu-session progress{accent-color:var(--koa-brand-primary);width:100%;height:12px}
+.edu-session code{overflow-wrap:anywhere}
+.edu-session .edu-context article+article{border-top:1px solid var(--koa-line);padding-top:var(--koa-space3);margin-top:var(--koa-space3)}
+.edu-session .edu-mobile-nav{display:none}
+@media(max-width:820px){
+ .edu-session .edu-shell{padding:var(--koa-space4) var(--koa-space3) 0}
+ .edu-session .edu-teacher-grid,.edu-session .edu-learner-grid,.edu-session .edu-editor-grid{grid-template-columns:minmax(0,1fr);gap:var(--koa-space3)}
+ .edu-session .edu-card{padding:var(--koa-space4)}
+ .edu-session .edu-step h3{font-size:var(--koa-facet-section)}
+ .edu-session .edu-mobile-nav{display:flex;position:sticky;bottom:0;background:var(--koa-surface);border-top:1px solid var(--koa-line);padding:var(--koa-space2);gap:var(--koa-space2);margin-top:var(--koa-space4);padding-bottom:max(var(--koa-space2),env(safe-area-inset-bottom))}
+ .edu-session .edu-mobile-nav a{flex:1}
+ .edu-session #mission-activities,.edu-session #mission-resources{scroll-margin-bottom:80px}
+}

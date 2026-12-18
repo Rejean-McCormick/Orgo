@@ -1,0 +1,9 @@
+{
+  "before": "BASELINE",
+  "backup": 9,
+  "adopted_pins": 539,
+  "adopted_state": "ADOPTED",
+  "rollback_pins": 532,
+  "rollback_state": "BASELINE",
+  "backup_after_rollback": 9
+}

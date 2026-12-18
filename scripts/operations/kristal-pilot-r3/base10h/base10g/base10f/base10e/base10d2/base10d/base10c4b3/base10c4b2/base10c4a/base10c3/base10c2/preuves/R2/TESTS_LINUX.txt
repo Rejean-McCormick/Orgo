@@ -1,0 +1,29 @@
+test_auth_missing (test_10c2.AuthTests.test_auth_missing) ... ok
+test_auth_specific_refusal (test_10c2.AuthTests.test_auth_specific_refusal) ... ok
+test_auth_success (test_10c2.AuthTests.test_auth_success) ... ok
+test_auth_unrelated_refusal (test_10c2.AuthTests.test_auth_unrelated_refusal) ... ok
+test_hba_invalid_refused (test_10c2.AuthTests.test_hba_invalid_refused) ... ok
+test_hba_trust_refused (test_10c2.AuthTests.test_hba_trust_refused) ... ok
+test_hba_valid (test_10c2.AuthTests.test_hba_valid) ... ok
+test_matrix_complete (test_10c2.AuthTests.test_matrix_complete) ... ok
+test_probe_rejects_success_on_wrong_secret (test_10c2.AuthTests.test_probe_rejects_success_on_wrong_secret) ... ok
+test_probe_rejects_unrelated_failure (test_10c2.AuthTests.test_probe_rejects_unrelated_failure) ... ok
+test_run_args (test_10c2.AuthTests.test_run_args) ... ok
+test_run_args_refuse_drift (test_10c2.AuthTests.test_run_args_refuse_drift) ... ok
+test_acl_history (test_10c2.Tests.test_acl_history) ... ok
+test_acl_target (test_10c2.Tests.test_acl_target) ... ok
+test_acl_unknown_role (test_10c2.Tests.test_acl_unknown_role) ... ok
+test_catalog (test_10c2.Tests.test_catalog) ... ok
+test_catalog_parser (test_10c2.Tests.test_catalog_parser) ... ok
+test_default_acl (test_10c2.Tests.test_default_acl) ... ok
+test_driver_real_child (test_10c2.Tests.test_driver_real_child) ... ok
+test_driver_refuses_arbitrary (test_10c2.Tests.test_driver_refuses_arbitrary) ... ok
+test_ident (test_10c2.Tests.test_ident) ... ok
+test_ident_injection (test_10c2.Tests.test_ident_injection) ... ok
+test_role_lifecycle (test_10c2.Tests.test_role_lifecycle) ... ok
+test_url (test_10c2.Tests.test_url) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.567s
+
+OK

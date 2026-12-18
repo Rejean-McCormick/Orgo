@@ -1,0 +1,183 @@
+--- R1/qualify.py
++++ R2/qualify.py
+@@ -91,9 +91,55 @@
+     if backup:sql += [f'GRANT SELECT ON TABLE {tables},{HISTORY} TO {ident(backup)};',f'GRANT SELECT ON SEQUENCE {seq} TO {ident(backup)};']
+     return '\n'.join(sql)
+ 
++AUTH_ROLES=('fixture_api','fixture_worker','fixture_backup','fixture_control')
++AUTH_INIT='POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256 --auth-local=scram-sha-256'
++
++def hardened_run_args(args):
++    # Only the inherited, isolated LocalPG Docker run is changed; inherited files stay pinned.
++    require(args[:2]==('run','-d') and args.count('POSTGRES_HOST_AUTH_METHOD=scram-sha-256')==1,'unexpected fixture launch')
++    require(not any(str(a).startswith('POSTGRES_INITDB_ARGS=') for a in args),'duplicate initdb arguments')
++    i=args.index('POSTGRES_HOST_AUTH_METHOD=scram-sha-256')+1
++    return (*args[:i],'--env',AUTH_INIT,*args[i:],'-c','password_encryption=scram-sha-256','-c','lc_messages=C')
++
++def auth_category(result):
++    # psql may omit SQLSTATE during connection startup. Only specific libpq/server reasons count.
++    if result.returncode==0:return 'accepted'
++    text=result.stderr.decode('utf8','replace').lower()
++    if 'password authentication failed for user' in text:return 'password_rejected'
++    if 'no password supplied' in text:return 'password_missing'
++    return 'other_failure'
++
++def validate_hba(rows):
++    require(isinstance(rows,list) and rows and all(isinstance(row,list) and len(row)==3 for row in rows),'invalid HBA evidence')
++    require(all(t in ('local','host','hostssl','hostnossl','hostgssenc','hostnogssenc') and m=='scram-sha-256' and e is None for t,m,e in rows),'non SCRAM or invalid HBA rule')
++    local=sum(t=='local' for t,_,_ in rows);host=len(rows)-local
++    require(local>0 and host>0,'missing local or host HBA rules')
++    return {'local_scram_rules':local,'host_scram_rules':host,'other_rules':0,'parse_errors':0}
++
+ class ProvisionPG(RolePG):
+     def __init__(self,root):
+         super().__init__('postgres:16',root);self.passwords={r:uuid.uuid4().hex+uuid.uuid4().hex for r in ROLES};self.provisioned=False;self.opened=set();self.closed=set()
++    def cmd(self,*args,**kw):
++        if args and args[0]=='run':args=hardened_run_args(args)
++        return super().cmd(*args,**kw)
++    def exec(self,*args,**kw):
++        # Administrative socket commands now authenticate too. Role commands set their own password.
++        if args and args[0] in ('psql','pg_dump','createdb','pg_isready'):
++            args=('env','PGPASSWORD='+self.password,'PGPASSFILE=/dev/null',*args)
++        return super().exec(*args,**kw)
++    def auth_configuration(self):
++        rows=json.loads(self.sql('fixture_source',"SELECT coalesce(json_agg(json_build_array(type,auth_method,error) ORDER BY rule_number),'[]'::json)::text FROM pg_hba_file_rules"))
++        facts=validate_hba(rows)
++        require(self.sql('fixture_source','SHOW password_encryption').strip()=='scram-sha-256','password encryption not SCRAM')
++        facts['password_encryption']='scram-sha-256'
++        return facts
++    def scram_verifiers(self):
++        # Export only counts, never the actual verifiers.
++        roles=','.join("'"+r+"'" for r in (*ROLES,'fixture'))
++        count=self.sql('fixture_source',f"SELECT count(*) FROM pg_authid WHERE rolname IN ({roles}) AND rolpassword LIKE 'SCRAM-SHA-256$%'").strip()
++        require(count==str(len(ROLES)+1),'SCRAM verifier inventory mismatch')
++        require(len(set(self.passwords.values())|{self.password})==len(ROLES)+1,'duplicate fixture secrets')
++        return {'scram_verifiers':int(count),'distinct_generated_secrets':len(ROLES)+1}
+     def sql(self,db,sql):
+         require(db in DBS,'invalid database scope')
+         x=self.exec('psql','-X','-qAt','-v','ON_ERROR_STOP=1','-v','VERBOSITY=verbose','-U','fixture','-d',db,data=sql.encode('utf8'),ok=False)
+@@ -186,12 +232,30 @@
+         for label,sql in {'write':'UPDATE public.organizations SET display_name=display_name WHERE false','role':'ALTER ROLE fixture_api NOLOGIN','set_role':'SET ROLE fixture_migrate'}.items():
+             facts['control_'+label]=self.deny('fixture_control',sql)
+         return facts
++    def auth_probe(self,role,password,transport,expected,label):
++        require(role in AUTH_ROLES and transport in ('tcp','socket'),'invalid auth probe scope')
++        host='127.0.0.1' if transport=='tcp' else '/var/run/postgresql'
++        result=self.exec('env','LC_ALL=C','PGPASSWORD='+password,'PGPASSFILE=/dev/null','PGCONNECT_TIMEOUT=5',
++                         'psql','-X','-w','-qAt','-h',host,'-p','5432','-U',role,'-d','fixture_source',
++                         '-c',"SELECT session_user=current_user AND current_user='"+role+"' AND current_database()='fixture_source' AND (inet_client_addr() IS "+('NOT NULL' if transport=='tcp' else 'NULL')+")",ok=False,timeout=15)
++        category=auth_category(result)
++        if category!=expected or (expected=='accepted' and result.stdout.strip()!=b't'):
++            raise q.ProbeFailure('credential_probe_failed',role=role,transport=transport,probe=label,expected=expected,observed=category,exit_code=result.returncode,identity_verified=result.stdout.strip()==b't')
++        return category
+     def credential_separation(self):
+-        for role in ('fixture_api','fixture_worker','fixture_backup','fixture_control'):
+-            require(self.val(role,'SELECT session_user=current_user AND current_user='+"'"+role+"'"+" AND current_database()='fixture_source'")=='t','session identity mismatch')
+-        x=self.exec('env','PGPASSWORD='+self.passwords['fixture_worker'],'PGHOST=127.0.0.1','PGPORT=5432','PGUSER=fixture_api','PGDATABASE=fixture_source','psql','-X','-qAt','-c','SELECT 1',ok=False)
+-        require(x.returncode!=0 and 'password authentication failed' in x.stderr.decode('utf8','replace').lower(),'swapped secret not refused')
+-        return {'verified_session_identities':4,'swapped_secret_refused':True}
++        facts={}
++        for transport in ('tcp','socket'):
++            positive=cross=wrong=missing=0
++            for role in AUTH_ROLES:
++                self.auth_probe(role,self.passwords[role],transport,'accepted','own');positive+=1
++                for other in AUTH_ROLES:
++                    if other==role:continue
++                    self.auth_probe(role,self.passwords[other],transport,'password_rejected','cross_'+other);cross+=1
++                invalid='invalid-'+uuid.uuid4().hex
++                self.auth_probe(role,invalid,transport,'password_rejected','incorrect');wrong+=1
++                self.auth_probe(role,'',transport,'password_missing','missing');missing+=1
++            facts[transport]={'verified_session_identities':positive,'cross_secret_refusals':cross,'wrong_secret_refusals':wrong,'missing_secret_refusals':missing}
++        return facts
+     def seed_fixture(self,st):
+         pg=self
+         class Adapter:
+@@ -219,7 +283,7 @@
+ # Report full gates separately, never infer a full owner/deployment PASS.
+ def main():
+     p=argparse.ArgumentParser();p.add_argument('--workspace',type=Path,default=Path(r'C:\mycode'));p.add_argument('--out',type=Path,default=Path.home()/'Downloads');p.add_argument('--preflight',action='store_true');a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True)
+-    r={'format':'operations-lot10c2/1','status':'BLOCKED_OR_INCOMPLETE','started_at':utc(),'checks':{},'full_gates':{f'R10C-{i:02d}':'NOT_RUN' for i in range(1,13)},'limits':['fixture only; wide DML not minimum ACL; no full protected admission, witness or scoped executor','no production secrets isolation, Compose or real provider tests','seed entrypoint not fenced by broad DML alone; no claim that direct seed with API role is denied','no graceful drain, no actual HTTP/worker startup, no Kristal roundtrip; restore remains closed']};start=time.monotonic();verified=False
++    r={'format':'operations-lot10c2/1','revision':'R2','status':'BLOCKED_OR_INCOMPLETE','started_at':utc(),'checks':{},'full_gates':{f'R10C-{i:02d}':'NOT_RUN' for i in range(1,13)},'limits':['fixture only; wide DML not minimum ACL; no full protected admission, witness or scoped executor','no production secrets isolation, Compose or real provider tests','seed entrypoint not fenced by broad DML alone; no claim that direct seed with API role is denied','no graceful drain, no actual HTTP/worker startup, no Kristal roundtrip; restore remains closed']};start=time.monotonic();verified=False
+     try:
+         q.check(r,'pack_integrity',pack);q.check(r,'owner_pins_before',lambda:owners(a.workspace));verified=True
+         q.check(r,'harness_tests',lambda:harness());r['node_runtime']=q.node_runtime_facts()
+@@ -234,7 +298,8 @@
+                         paths=resolve(n,st);q.check(r,'installed_cli',lambda:{'prisma':'5.14.0','tsx_resolved':True})
+                         with ProvisionPG(w) as pg:
+                             r['postgres']=pg.versions
+-                            q.check(r,'provision_closed',pg.provision);pg.open('fixture_migrate')
++                            q.check(r,'auth_configuration',pg.auth_configuration)
++                            q.check(r,'provision_closed',pg.provision);q.check(r,'scram_verifiers',pg.scram_verifiers);pg.open('fixture_migrate')
+                             args=[q.node(),str(HERE/'driver.cjs'),paths['cli'],'migrate','deploy','--schema',str(st/'apps/api/prisma/schema.prisma')]
+                             q.check(r,'prisma_migrate_deploy',lambda:bool(must(n,args,pg.env('fixture_migrate',st),180,True) is not None))
+                             history_before=q.check(r,'migration_history',lambda:pg.history_expected(st));q.check(r,'migrate_rerun',lambda:bool(must(n,args,pg.env('fixture_migrate',st),180,True) is not None));q.check(r,'history_unchanged',lambda:require(pg.history()==history_before,'history changed'))
+@@ -282,5 +347,5 @@
+ 
+ def harness():
+     x=subprocess.run([sys.executable,'-B','-m','unittest','-v','test_10c2'],cwd=HERE,env=q.clean_env(),capture_output=True,encoding='utf8',errors='replace',timeout=90)
+-    m=re.search(r'Ran (\d+) tests? in ',x.stderr+x.stdout);require(x.returncode==0 and m and int(m.group(1))==12,'harness failure');return 12
++    m=re.search(r'Ran (\d+) tests? in ',x.stderr+x.stdout);require(x.returncode==0 and m and int(m.group(1))==24 and not re.search(r'\bskipped=',x.stderr+x.stdout),'harness failure');return 24
+ if __name__=='__main__':raise SystemExit(main())
+--- R1/test_10c2.py
++++ R2/test_10c2.py
+@@ -34,4 +34,40 @@
+         with tempfile.TemporaryDirectory() as d:
+             a=Path(d);p=a/'prisma/build/index.js';p.parent.mkdir(parents=True);p.write_text('console.log("fixture child");');schema=a/'schema.prisma';schema.write_text('')
+             x=subprocess.run([m.q.node(),str(HERE/'driver.cjs'),str(p),'migrate','deploy','--schema',str(schema)],env=m.q.clean_env(),capture_output=True,text=True,timeout=20);self.assertEqual(x.returncode,0);self.assertIn('fixture child',x.stdout);self.assertIn('OPS10C2_DRIVER_EXIT 0',x.stdout)
++class AuthTests(unittest.TestCase):
++    def result(self,code=0,out=b't',err=b''):
++        return subprocess.CompletedProcess([],code,out,err)
++    def test_run_args(self):
++        original=('run','-d','--env','POSTGRES_HOST_AUTH_METHOD=scram-sha-256','sha256:image','-c','timezone=UTC')
++        hardened=m.hardened_run_args(original);self.assertIn(m.AUTH_INIT,hardened);self.assertLess(hardened.index(m.AUTH_INIT),hardened.index('sha256:image'));self.assertIn('password_encryption=scram-sha-256',hardened);self.assertIn('lc_messages=C',hardened)
++    def test_run_args_refuse_drift(self):
++        for args in [('run','-d'),('run','-d','POSTGRES_HOST_AUTH_METHOD=scram-sha-256',m.AUTH_INIT)]:
++            with self.assertRaises(ValueError):m.hardened_run_args(args)
++    def test_hba_valid(self):
++        self.assertEqual(m.validate_hba([['local','scram-sha-256',None],['host','scram-sha-256',None]])['host_scram_rules'],1)
++    def test_hba_trust_refused(self):
++        for t in ('local','host'):
++            with self.assertRaises(ValueError):m.validate_hba([['local','scram-sha-256',None],['host','scram-sha-256',None],[t,'trust',None]])
++    def test_hba_invalid_refused(self):
++        for rows in ([],[['host','scram-sha-256',None]],[['local','scram-sha-256',None],['host','scram-sha-256','parse error']]):
++            with self.assertRaises(ValueError):m.validate_hba(rows)
++    def test_auth_success(self):self.assertEqual(m.auth_category(self.result()),'accepted')
++    def test_auth_specific_refusal(self):self.assertEqual(m.auth_category(self.result(2,err=b'FATAL: password authentication failed for user "fixture_api"')),'password_rejected')
++    def test_auth_missing(self):self.assertEqual(m.auth_category(self.result(2,err=b'fe_sendauth: no password supplied')),'password_missing')
++    def test_auth_unrelated_refusal(self):self.assertEqual(m.auth_category(self.result(2,err=b'permission denied for database')),'other_failure')
++    def fixture(self):
++        p=m.ProvisionPG.__new__(m.ProvisionPG);p.passwords={r:'synthetic-'+r for r in m.AUTH_ROLES};return p
++    def test_probe_rejects_success_on_wrong_secret(self):
++        p=self.fixture();p.exec=lambda *a,**kw:self.result()
++        with self.assertRaises(m.q.ProbeFailure) as e:p.auth_probe('fixture_api','secret','tcp','password_rejected','wrong')
++        self.assertEqual(e.exception.facts['observed'],'accepted');self.assertNotIn('secret',str(e.exception.facts))
++    def test_probe_rejects_unrelated_failure(self):
++        p=self.fixture();p.exec=lambda *a,**kw:self.result(2,err=b'connection refused')
++        with self.assertRaises(m.q.ProbeFailure):p.auth_probe('fixture_api','secret','tcp','password_rejected','wrong')
++    def test_matrix_complete(self):
++        p=self.fixture();calls=[];p.auth_probe=lambda *a:calls.append(a) or a[3]
++        d=p.credential_separation();self.assertEqual(len(calls),48)
++        for transport in ('tcp','socket'):
++            self.assertEqual(d[transport],{'verified_session_identities':4,'cross_secret_refusals':12,'wrong_secret_refusals':4,'missing_secret_refusals':4})
++            self.assertEqual(len([x for x in calls if x[2]==transport and x[4].startswith('cross_')]),12)
+ if __name__=='__main__':unittest.main()
+--- R1/README.md
++++ R2/README.md
+@@ -5,3 +5,8 @@
+ Depuis le dossier extrait : `py -3 -B qualify.py` (défaut C:\mycode, rapport dans $HOME\Downloads). Options `--workspace`, `--out`, `--preflight` (harnais, pins et staging seulement; pas de qualification SQL). Ne pas exécuter sur un autre workspace non contrôlé. Si les pins changent, transmettre le rapport sans réécrire les références. Aucun secret dans les rapports; le compte administrateur du poste/Docker peut néanmoins observer les secrets de fixture pendant l'exécution.
+ 
+ Verdicts : PROVISIONING_PRISMA_ACL_FIXTURE_PASS_PRODUCTION_BLOCKED uniquement si tous les contrôles natifs et le nettoyage réussissent; PROVISIONING_PREFLIGHT_PASS_NATIVE_NOT_RUN pour le préflight; BLOCKED_OR_INCOMPLETE sinon. Les 12 gates propriétaires R10C restent NOT_RUN dans leur périmètre complet. Le seed est exécuté en maintenance sous un rôle distinct, mais les droits DML larges ne suffisent pas à interdire ses mutations via un autre écrivain. Le contrôle restreint 10C-3, le vrai profil protégé, le drain, les secrets réels et la non-régression du déploiement restent ouverts.
++
++## R2 — Authentification de la fixture
++La R1 s'arrête à credential_separation. L'image postgres:16 peut générer une règle trust pour le TCP loopback via initdb, malgré POSTGRES_HOST_AUTH_METHOD=scram-sha-256. Ce scénario est compatible avec le rapport R1; le fichier HBA de la R1 n'a pas été conservé. La R2 fixe --auth-host et --auth-local à scram-sha-256 dès initdb et fixe password_encryption ainsi que lc_messages=C. Les appels administratifs locaux reçoivent le secret administrateur de la fixture; les appels des rôles restent séparés. Contrôle des règles HBA avant provisionnement, puis contrôle des 11 verifiers SCRAM sans exporter leurs valeurs. Quatre rôles ouverts sont testés via TCP et socket: 8 succès et 40 refus précis (24 secrets croisés, 8 incorrects et 8 absents). Toute erreur de transport générique ou un succès inattendu bloque le lot. Le test de secret absent repose sur le refus explicite libpq lorsqu'aucun mot de passe n'est fourni. Les 12 gates complètes restent NOT_RUN. Les autres tests et fichiers hérités sont conservés; aucun changement propriétaire.
++
++Références officielles: https://hub.docker.com/_/postgres ; https://www.postgresql.org/docs/16/auth-pg-hba-conf.html ; https://www.postgresql.org/docs/16/view-pg-hba-file-rules.html .
+--- R1/DESIGN_10C2.md
++++ R2/DESIGN_10C2.md
+@@ -9,3 +9,6 @@
+ - Réutiliser les services réels 10A, dans copie post-10B3, sans démarrer API/worker historiques. Node direct + Job Object R11 sur Windows et superviseur distinct (10B3 R3), aucune option Node héritée. CLI seulement sur URL générée de fixture. Pas d'appels réels aux fournisseurs. Test de seed explicite sous rôle dédié, puis révocation. Les droits DML larges ne constituent ni ACL minimale ni autorisation de tenant au niveau DB.
+ - Révoquer les rôles opérationnels après fin des probes; vérifier NOLOGIN et CONNECT refusé, zéro autre session et zéro prepared xact. Pas de preuve de drainage d'applications réelles. Dump via backup.sh en lecture seule, restaurer uniquement dans cible vide distincte avec no-owner/no-acl/single-transaction/exit-on-error, comparer aussi historique, propriétaire cible non-login et politique cible explicite pour nouvelle génération fermée. Aucun Kristal roundtrip ni activation dans ce lot. Source et cible restent fermées. Aucune intégration du témoin réel.
+ - Aucun secret exporté dans rapport, messages d'erreur filtrés, les administrateurs locaux/Docker peuvent voir les paramètres secrets de fixture. Pas de preuve d'isolation OS/egress, TLS, secrets production, Compose autonome ou R09B/R10B/R10C complets. Rapport par sous-contrôle, verdict global fixture uniquement; gates propriétaires NOT_RUN (évidences partielles seulement). Docker et Prisma installé absents ici: tests natifs sur poste requis.
++
++## R2 — Correction ciblée du harnais (2026-12-15)
++Le test R1 utilise PGHOST=127.0.0.1 dans le conteneur. La condition composée ne prouve pas si la tentative a réussi ou si le refus était d'une autre nature. Le correctif impose SCRAM à l'initialisation pour les sockets et les hôtes, sans modifier les fichiers hérités de R11. Avant toute migration, lire pg_hba_file_rules et refuser toute méthode autre que SCRAM ou toute erreur de parsing; compter les verifiers SCRAM des rôles de la fixture. La preuve de connexion inclut rôle, base, transport; tester les secrets croisés, incorrects et absents avec classification sans sortie brute. Cela ne prouve pas l'isolation des secrets de production, ni TLS, ni une protection contre les administrateurs de Docker. Les tests d'authentification natifs restent à exécuter.

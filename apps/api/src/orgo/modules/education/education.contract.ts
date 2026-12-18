@@ -7,6 +7,25 @@ export const artifactSchema=z.object({format:z.literal('koa.education-artifact/1
 export type Artifact=z.infer<typeof artifactSchema>;
 const step=z.object({id,role:id,instruction:text,kind:id,depends_on:z.array(id).max(40),curriculum_ids:z.array(z.string().max(200)).max(40),validation:z.literal('human_review')}).strict();
 const offer=z.object({id,role:id,after:z.array(id).min(1).max(40),instruction:text,kind:z.literal('challenge'),tool:tool.nullable()}).strict();
+// Teacher-reviewed resource references; no embeds, scripts or credentials.
+const publicKristal=z.string().max(700).refine(value=>{
+  try{
+    const u=new URL(value);
+    if(u.protocol!=='https:'||u.username||u.password||u.hash||!/^\/kristals-publics(?:\/index\.html|\/)?$/.test(u.pathname))return false;
+    const keys=[...u.searchParams.keys()];
+    return keys.length===2&&keys.includes('k')&&keys.includes('r')&&
+      ['k','r'].every(key=>/^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$/.test(u.searchParams.get(key)??''));
+  }catch{return false;}
+},'Expected public Kristal revision URL');
+const resourceBase={id,step_id:id,title:z.string().trim().min(1).max(160)};
+export const resourceSchema=z.discriminatedUnion('kind',[
+  z.object({...resourceBase,kind:z.literal('reference'),text}).strict(),
+  z.object({...resourceBase,kind:z.literal('hint'),text}).strict(),
+  z.object({...resourceBase,kind:z.literal('team'),role:id,text}).strict(),
+  z.object({...resourceBase,kind:z.literal('support'),text}).strict(),
+  z.object({...resourceBase,kind:z.literal('youtube'),video_id:z.string().regex(/^[A-Za-z0-9_-]{11}$/)}).strict(),
+  z.object({...resourceBase,kind:z.literal('kristal'),url:publicKristal}).strict(),
+]);
 export const planSchema=z.object({
   format:z.literal('koa.education-plan/1'),mission_id:id,source_version:z.string().min(1).max(40),title:text,fiction:text,pattern:z.union([id,z.literal('prototype')]),
   course_id:z.string().max(200).nullable(),roles:z.array(id).min(1).max(40),steps:z.array(step).min(1).max(80),
@@ -14,6 +33,7 @@ export const planSchema=z.object({
   joins:z.array(z.object({id,fragment_ids:z.array(id).min(1).max(40),unlock_step:id}).strict()).max(80),
   activities:z.array(z.object({step_id:id,tool,instruction:text,fallback:text}).strict()).max(80),
   offers:z.array(offer).max(100),help_enabled:z.boolean(),
+  resources:z.array(resourceSchema).max(160).optional(),
 }).strict();
 export type Plan=z.infer<typeof planSchema>;
 const learnerUuid=uuid.transform(v=>v.toLowerCase());
@@ -66,4 +86,10 @@ export function validatePlan(p:Plan, assignments:Record<string,string>){
   for(const j of p.joins)if(!steps.has(j.unlock_step)||new Set(j.fragment_ids).size!==j.fragment_ids.length||j.fragment_ids.some(f=>!fragments.has(f)))fail();
   for(const a of p.activities)if(!steps.has(a.step_id))fail();
   for(const o of p.offers)if(!roles.has(o.role)||o.after.some(s=>steps.get(s)?.role!==o.role))fail();
+  const resourceIds=new Set<string>();
+  for(const r of p.resources??[]){
+    if(resourceIds.has(r.id)||!steps.has(r.step_id))fail();
+    if(r.kind==='team'&&(!roles.has(r.role)||steps.get(r.step_id)?.role===r.role))fail();
+    resourceIds.add(r.id);
+  }
 }

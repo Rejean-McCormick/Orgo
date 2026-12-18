@@ -31,7 +31,38 @@ export async function browserClassroomFixture(options:{
     }
     assert.ok(ready,'Next education UI not ready: '+output);
     browser=await playwright.chromium.launch({headless:true});
-    const teacherCtx=await browser.newContext(),aCtx=await browser.newContext(),colleagueCtx=await browser.newContext();
+    const teacherCtx=await browser.newContext({viewport:{width:1280,height:900}}),aCtx=await browser.newContext({viewport:{width:1024,height:768}}),colleagueCtx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+    // A literal JS init script is intentional. Transpiled TS callbacks can contain
+    // helper references (e.g. __name) which are not defined in the browser.
+    // Publish the fixture marker only after both mocks are installed successfully.
+    await aCtx.addInitScript({content:`
+      (() => {
+        const counters = {speak:0,pause:0,resume:0,cancel:0};
+        class SyntheticUtterance {
+          constructor(text) { this.text = text; }
+        }
+        const mock = {
+          getVoices:() => [{lang:'fr-CA',localService:true,name:'Synthetic local fixture'}],
+          addEventListener:() => {}, removeEventListener:() => {},
+          speak:(utterance) => { counters.speak++; if(utterance.onstart) utterance.onstart(); },
+          pause:() => { counters.pause++; },
+          resume:() => { counters.resume++; },
+          cancel:() => { counters.cancel++; }
+        };
+        Object.defineProperty(window,'SpeechSynthesisUtterance',{configurable:true,value:SyntheticUtterance});
+        Object.defineProperty(window,'speechSynthesis',{configurable:true,value:mock});
+        Object.defineProperty(window,'__facetSpeechTest',{value:counters});
+        Object.defineProperty(window,'__facetSpeechMock',{value:mock});
+        Object.defineProperty(window,'__facetUtteranceMock',{value:SyntheticUtterance});
+      })();
+    `});
+    await colleagueCtx.addInitScript({content:`
+      (() => {
+        const mock = {getVoices:()=>[],addEventListener:()=>{},removeEventListener:()=>{},cancel:()=>{}};
+        Object.defineProperty(window,'speechSynthesis',{configurable:true,value:mock});
+        Object.defineProperty(window,'__facetTextOnlyMock',{value:mock});
+      })();
+    `});
     const teacher=await teacherCtx.newPage(),a=await aCtx.newPage(),colleague=await colleagueCtx.newPage();
     const login=async(page:any,name:string,session='')=>{
       await page.goto(url+'/education-session'+(session?'#session='+session:''));
@@ -49,6 +80,20 @@ export async function browserClassroomFixture(options:{
     await teacher.getByLabel('boulanger',{exact:true}).fill(options.a.id+'\n'+options.colleague.id);
     await teacher.getByLabel('fermier',{exact:true}).fill(options.b.id);
     await teacher.getByLabel('comptable',{exact:true}).fill(options.c.id);
+    const resourceEditor=teacher.locator('details.edu-resource-editor');
+    await resourceEditor.waitFor({state:'visible',timeout:30000});
+    if(await resourceEditor.getAttribute('open')===null)
+      await resourceEditor.locator(':scope > summary').click();
+    assert.notEqual(await resourceEditor.getAttribute('open'),null,'Resource editor did not open');
+    const activity=resourceEditor.getByRole('combobox',{name:'Activité',exact:true});
+    await activity.waitFor({state:'visible',timeout:10000});
+    assert.equal(await activity.getAttribute('id'),'edu-resource-step');
+    await activity.selectOption('phase-1');
+    assert.equal(await activity.inputValue(),'phase-1');
+    await resourceEditor.getByLabel('Titre de la ressource',{exact:true}).fill('Référence synthétique Facet');
+    await resourceEditor.getByLabel('Contenu de référence ou consigne d’aide',{exact:true}).fill('Texte source fictif, sans donnée personnelle.');
+    await resourceEditor.getByRole('button',{name:'Ajouter la ressource',exact:true}).click();
+    await resourceEditor.getByText('Référence synthétique Facet',{exact:true}).waitFor({state:'visible',timeout:10000});
     await teacher.getByLabel('J’ai revu les consignes', {exact:false}).check();
     await teacher.getByRole('button',{name:'Enregistrer la revue'}).click();
     const admit=teacher.getByRole('button',{name:'Admettre et créer les tâches'});
@@ -59,11 +104,42 @@ export async function browserClassroomFixture(options:{
     await login(a,'boulanger',id);
     await a.getByRole('heading',{name:'boulanger · phase-1'}).waitFor({timeout:30000});
     assert.equal(await a.getByRole('heading',{name:'fermier · phase-2'}).count(),0);
+    await a.getByText('Référence synthétique Facet',{exact:true}).click();
+    await a.getByText('Texte source fictif, sans donnée personnelle.',{exact:true}).waitFor({timeout:10000});
+    const mockReady=await a.evaluate(()=>{
+      const w=window as any;
+      return !!w.__facetSpeechTest&&w.speechSynthesis===w.__facetSpeechMock&&
+        w.SpeechSynthesisUtterance===w.__facetUtteranceMock&&
+        w.speechSynthesis.getVoices()[0]?.localService===true&&w.speechSynthesis.getVoices()[0]?.lang==='fr-CA';
+    });
+    assert.equal(mockReady,true,'The isolated local speech mock was not installed');
+    const speech=async()=>a.evaluate(()=>(window as any).__facetSpeechTest);
+    assert.deepEqual(await speech(),{speak:0,pause:0,resume:0,cancel:0},'No automatic audio before user action');
+    await a.getByRole('button',{name:'Lire la consigne'}).click();
+    await a.getByText('Lecture en cours',{exact:true}).waitFor({timeout:10000});
+    assert.deepEqual(await speech(),{speak:1,pause:0,resume:0,cancel:0},'Read invokes only the local speech fixture');
+    await a.getByRole('button',{name:'Pause',exact:true}).click();
+    await a.getByText('Lecture en pause',{exact:true}).waitFor({timeout:10000});
+    assert.deepEqual(await speech(),{speak:1,pause:1,resume:0,cancel:0},'Pause invokes the speech fixture');
+    await a.getByRole('button',{name:'Reprendre',exact:true}).click();
+    await a.getByText('Lecture en cours',{exact:true}).waitFor({timeout:10000});
+    assert.deepEqual(await speech(),{speak:1,pause:1,resume:1,cancel:0},'Resume invokes the speech fixture');
+    await a.getByRole('button',{name:'Arrêter',exact:true}).click();
+    await a.getByText('Lecture facultative. La consigne reste affichée.',{exact:true}).waitFor({timeout:10000});
+    assert.deepEqual(await speech(),{speak:1,pause:1,resume:1,cancel:1},'Stop cancels the speech fixture');
+    assert.equal(await a.locator('.edu-learner-grid').evaluate((el:any)=>getComputedStyle(el).gridTemplateColumns.split(' ').length),2);
+    await a.getByRole('button',{name:'Mode sombre'}).click();
+    assert.equal(await a.locator('.edu-session').getAttribute('data-koa-theme'),'dark');
+    await a.getByRole('button',{name:'Mode clair'}).click();
     assert.equal(await a.getByRole('button',{name:'Clore la mission'}).count(),0);
     assert.equal(await a.getByText('Préparation de l’enseignant uniquement',{exact:true}).count(),0);
     await login(colleague,'unassigned',id);
     await colleague.getByRole('heading',{name:'boulanger · phase-1'}).waitFor({timeout:30000});
     await colleague.getByText('équipe de 2 élèves',{exact:false}).waitFor({timeout:10000});
+    assert.equal(await colleague.evaluate(()=>window.speechSynthesis===(window as any).__facetTextOnlyMock),true,'Text-only fixture not installed');
+    await colleague.getByText('Texte seulement — lecture audio locale indisponible.',{exact:true}).waitFor({timeout:10000});
+    assert.equal(await colleague.locator('.edu-learner-grid').evaluate((el:any)=>getComputedStyle(el).gridTemplateColumns.split(' ').length),1);
+    assert.equal(await colleague.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),true);
     await colleague.getByLabel('Ma réponse ou ma description du livrable').fill('Production collective fictive');
     await colleague.getByRole('button',{name:'Remettre à l’enseignant'}).click();
     await colleague.getByText('Travail : Production collective fictive',{exact:true}).waitFor({timeout:30000});

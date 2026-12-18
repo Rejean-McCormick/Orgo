@@ -1,0 +1,86 @@
+[
+  {
+    "id": "R10C4B-01",
+    "name": "Mode and launch",
+    "required_evidence": "Dedicated protected entrypoints refuse absent, unsupported, legacy, fixture-10b2 or wrong-purpose selector before effects; production mode remains explicitly blocked in the candidate. Direct historical startup without protected credentials remains legacy; test credential bypass.",
+    "related": "R10B-01/06; R10C-01/11",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "R10C4B-02",
+    "name": "Configuration and secrets",
+    "required_evidence": "Resolved independent project, no historical volumes, DB port off by default, no inherited URLs, distinct purpose/generation secrets, no extras or auto-maintenance. Missing/swapped/stale secret refused; check process/image/config/diagnostic exposure and direct paths.",
+    "related": "R10C-01/02/11",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "R10C4B-03",
+    "name": "Authority protocol",
+    "required_evidence": "Positive test decision bound to nonce, launch, audience, purpose, generation, epoch, cluster/DB/login identity and policy digest. Refuse wrong key, malformed or oversized response, timeout, replay, expiry/clock anomaly, wrong transport identity. Real witness/transport remains separate blocking gate.",
+    "related": "R10B-01/02/09; R09B-01/07",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "R10C4B-04",
+    "name": "SQL identity",
+    "required_evidence": "First logical decision before probe, read-only catalog identity; correct role/DB/cluster, OID/marker, role attributes/membership/ownership, policy and 2PC. Refuse wrong scope, stale marker, superuser/owner, auxiliary URL, or unauthorized probe; no general privilege added.",
+    "related": "R10B-03; R10C-02/03",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "R10C4B-05",
+    "name": "Startup race",
+    "required_evidence": "Authority invalidated before probe, between probe and NestJS initialization, or before listen/heartbeat: no normal admission or effect, explicit causal refusal and cleanup. Positive path verified first.",
+    "related": "R10B-01/02/04/05/08",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "R10C4B-06",
+    "name": "API",
+    "required_evidence": "Actual API HTTP startup, live/ready, auth/tenant boundary, mutation with expected role; wrong/lost admission refuses public routes, ingress, login and operational routes before effects; no false ACK. Separate process-local liveness.",
+    "related": "R10B-04/08; R10C-05",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "R10C4B-07",
+    "name": "Worker",
+    "required_evidence": "Actual worker heartbeat, process/escalation/outbox work with separate role, controlled local/mock effects only. Refuse before first heartbeat and between work units; no real provider call, prove stabilization and closure.",
+    "related": "R10B-05/08; R10C-05",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "R10C4B-08",
+    "name": "Maintenance",
+    "required_evidence": "Ordinary/provision/restore/frozen mode and direct script launch cannot obtain migration/seed credential or approval. Exact one-shot operation allowed only under maintenance with writers fenced; actual migrate deploy/checksums and owner seed, revoke after; uncertain result not blindly retried.",
+    "related": "R10B-07; R10C-04/06",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "R10C4B-09",
+    "name": "Loss, restart and fencing",
+    "required_evidence": "Simulate loss, replay, quarantine and controller failure; gate latches closed, independent scoped fence and postconditions; valid Worker may continue after API-only fence where policy permits. Restart under old grant or frozen state refused, no automatic opening. Account for in-flight work separately.",
+    "related": "R10B-08/09; R10C-07/08",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "R10C4B-10",
+    "name": "Restoration isolation",
+    "required_evidence": "Target role/generation remains closed after 10C-4A equality, wrong instance/generation/cluster or target-before-approval refused; source remains fenced, no control state/old ACL copied. No reconciliation or activation from fixture success.",
+    "related": "R09B-04/07; R10C-09/10",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "R10C4B-11",
+    "name": "Non-regression and cleanup",
+    "required_evidence": "Historical sources/config/PGlite preserved; original and candidate actual typecheck/architecture/unit/integration and isolated PGlite startup as 10B3; fixture-10b2 remains distinct. Owner pins and own child/container resource cleanup.",
+    "related": "R10B-10; R10C-12",
+    "status": "NOT_RUN"
+  },
+  {
+    "id": "R10C4B-12",
+    "name": "Production blockers",
+    "required_evidence": "Require independent durable witness, approved secret/credential isolation, authenticated real transport, physical topology, full writer/maintenance/provider inventory, real drain/reconciliation and security/publication gates. A fixture PASS never admits production or asserts full owner gates.",
+    "related": "R09B-01..09; R10B-01..10; R10C-01..12",
+    "status": "NOT_RUN"
+  }
+]

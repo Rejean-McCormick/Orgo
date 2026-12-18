@@ -1,0 +1,124 @@
+/* Generated from registry/appearance.json. DO NOT EDIT. */
+:root {
+  --koa-brand-primary: #1E6864;
+  --koa-brand-on-primary: #FFFFFF;
+  --koa-brand-focus-on-dark: #87D8CF;
+  --koa-brand-contrast-ink: #000000;
+  --koa-brand-hover: #195B57;
+  --koa-brand-pressed: #144D49;
+  --koa-font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --koa-font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --koa-font-size: 1rem;
+  --koa-line-height: 1.5;
+  --koa-radius-small: 6px;
+  --koa-radius-panel: 12px;
+  --koa-radius-capsule: 999px;
+  --koa-space1: 4px;
+  --koa-space2: 8px;
+  --koa-space3: 12px;
+  --koa-space4: 16px;
+  --koa-space5: 24px;
+  --koa-space6: 32px;
+  --koa-space7: 48px;
+  --koa-motion-fast: 120ms;
+  --koa-motion-normal: 220ms;
+  --koa-motion-slow: 360ms;
+  --koa-motion-ease: cubic-bezier(.2,.75,.25,1);
+  --koa-crystal-blur: 12px;
+  --koa-crystal-opacity: 88%;
+  --koa-target-size: 44px;
+  --koa-density-compact: 8px;
+  --koa-density-comfortable: 16px;
+  --koa-shadow-raised: 0 8px 24px rgb(0 0 0 / 0.12);
+  --koa-shadow-overlay: 0 16px 48px rgb(0 0 0 / 0.22);
+  --koa-facet-radius: 18px;
+  --koa-facet-control-radius: 9px;
+  --koa-facet-display: clamp(1.9rem,3.3vw,2.375rem);
+  --koa-facet-title: 1.75rem;
+  --koa-facet-section: 1.375rem;
+  --koa-facet-body: 1rem;
+  --koa-facet-meta: .875rem;
+  --koa-facet-gap: 24px;
+  --koa-facet-measure: 1.5;
+  --koa-facet-backdrop: #11171980;
+  --koa-companion: var(--koa-brand-primary);
+  --koa-on-companion: var(--koa-brand-on-primary);
+  --koa-density: var(--koa-density-comfortable);
+}
+:root, [data-koa-theme="light"] {
+  color-scheme: light;
+  --koa-canvas: #ECECEA;
+  --koa-surface: #FAFAF8;
+  --koa-raised: #E5E7E4;
+  --koa-text: #212728;
+  --koa-muted: #555F61;
+  --koa-line: #D2D5D3;
+  --koa-control-line: #7B8584;
+  --koa-focus: #1E6864;
+  --koa-selection: #E1ECE8;
+  --koa-crystal-tint: #FFFFFF;
+  --koa-status-success: #236342;
+  --koa-status-warning: #855000;
+  --koa-status-danger: #A02535;
+  --koa-status-info: #245E87;
+  --koa-material-top: #FFFFFF;
+  --koa-material-rim: #FFFFFF;
+  --koa-specimen-background: #242B2E;
+  --koa-specimen-text: #F8FAF9;
+  --koa-specimen-muted: #C2CBCC;
+  --koa-facet-shadow: 0 1px 2px #00000009,0 8px 24px #0000000a;
+  --koa-facet-float: 0 2px 4px #00000010,0 16px 38px #00000017;
+  --koa-specimen-control: #899797;
+  --koa-specimen-action-text: #FFFFFF;
+}
+[data-koa-theme="dark"] {
+  color-scheme: dark;
+  --koa-canvas: #181C1E;
+  --koa-surface: #23282A;
+  --koa-raised: #303638;
+  --koa-text: #EFF2F1;
+  --koa-muted: #B5BEBE;
+  --koa-line: #41494B;
+  --koa-control-line: #879292;
+  --koa-focus: #87D8CF;
+  --koa-selection: #29433F;
+  --koa-crystal-tint: #2E3436;
+  --koa-status-success: #91D9AA;
+  --koa-status-warning: #F2C67C;
+  --koa-status-danger: #FFADB4;
+  --koa-status-info: #A4D6FA;
+  --koa-material-top: #2E3436;
+  --koa-material-rim: #434A4D;
+  --koa-specimen-background: #121719;
+  --koa-specimen-text: #F8FAF9;
+  --koa-specimen-muted: #C2CBCC;
+  --koa-facet-shadow: 0 1px 2px #00000024,0 8px 24px #00000024;
+  --koa-facet-float: 0 2px 4px #00000030,0 16px 38px #00000040;
+  --koa-specimen-control: #899797;
+  --koa-specimen-action-text: #FFFFFF;
+}
+[data-koa-system="orgo"] {
+  --koa-companion: #C49A55;
+  --koa-on-companion: #000000;
+  --koa-density: var(--koa-density-compact);
+}
+[data-koa-system="ekole"] {
+  --koa-companion: #A7BC70;
+  --koa-on-companion: #000000;
+  --koa-density: var(--koa-density-comfortable);
+}
+[data-koa-system="uckk"] {
+  --koa-companion: #CE8773;
+  --koa-on-companion: #000000;
+  --koa-density: var(--koa-density-comfortable);
+}
+[data-koa-system="konstellation"] {
+  --koa-companion: #A99ADB;
+  --koa-on-companion: #000000;
+  --koa-density: var(--koa-density-comfortable);
+}
+[data-koa-system="konstellation-light"] {
+  --koa-companion: #A99ADB;
+  --koa-on-companion: #000000;
+  --koa-density: var(--koa-density-comfortable);
+}

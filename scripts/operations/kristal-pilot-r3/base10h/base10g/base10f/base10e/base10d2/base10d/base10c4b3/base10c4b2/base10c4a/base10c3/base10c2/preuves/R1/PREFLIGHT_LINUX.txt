@@ -1,0 +1,7 @@
+pack_integrity
+owner_pins_before
+harness_tests
+stage
+owner_pins_after
+PROVISIONING_PREFLIGHT_PASS_NATIVE_NOT_RUN
+/tmp/c2-preflight-final/Kristal_Operations_Lot10C2_Result_f95f5b004fe0.zip

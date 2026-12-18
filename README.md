@@ -91,3 +91,11 @@ Voir [le contrôle de compatibilité et les limites de qualification](docs/Integ
 
 [Facet integration profile](docs/facet-integration.md) · [Central Facet Design Definition](https://github.com/Rejean-McCormick/kOA-UI_Design-Definition). Documentation Pages is pending approval and deployment; the existing application is unchanged.
 <!-- koa-facet-consumer:end -->
+
+
+<!-- kristal-operations-local-closure-20261217:begin -->
+## Kristal Operations — clôture locale du 17 décembre 2026
+
+- [Orgo : preuve native locale, pilote R3](docs/Technical-Reference/KRISTAL_OPERATIONS_LOCAL_CLOSURE_20261217.md).
+- Lot 14 R3 : qualification locale réussie et adoptée; production bloquée. Lire la preuve datée et ses limites avant toute opération. Pas de transfert automatique du PASS à une autre révision.
+<!-- kristal-operations-local-closure-20261217:end -->

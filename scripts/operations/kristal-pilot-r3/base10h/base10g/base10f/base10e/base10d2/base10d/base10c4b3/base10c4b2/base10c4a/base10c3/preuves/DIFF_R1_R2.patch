@@ -1,0 +1,158 @@
+--- R1/fence.sql
++++ R2/fence.sql
+@@ -3,6 +3,9 @@
+ CREATE ROLE fixture_fence_owner NOLOGIN NOSUPERUSER NOCREATEDB CREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT;
+ GRANT fixture_api, fixture_worker TO fixture_fence_owner WITH ADMIN TRUE, INHERIT FALSE, SET FALSE;
+ GRANT pg_signal_backend TO fixture_fence_owner WITH INHERIT TRUE, SET FALSE, ADMIN FALSE;
++-- Required to distinguish client backends from other backend types in PostgreSQL 16.
++-- Never grant this role to the requester or expose query text through the interface.
++GRANT pg_read_all_stats TO fixture_fence_owner WITH INHERIT TRUE, SET FALSE, ADMIN FALSE;
+ GRANT EXECUTE ON FUNCTION pg_catalog.pg_control_system() TO fixture_fence_owner;
+ -- Original database owner supplies the CONNECT grant chain; only its descendant grants are revoked.
+ SET ROLE fixture_migrate;
+@@ -86,12 +89,18 @@
+     RAISE EXCEPTION USING ERRCODE='55000', MESSAGE='fence closure lost';
+   END IF;
+   IF p_action='close' THEN RETURN a.phase; END IF;
++  IF NOT pg_catalog.pg_has_role(current_user,'pg_read_all_stats','USAGE') THEN
++    RAISE EXCEPTION USING ERRCODE='55000', MESSAGE='fence stats visibility missing';
++  END IF;
+   PERFORM pg_catalog.pg_stat_clear_snapshot();
+   IF EXISTS (SELECT 1 FROM pg_catalog.pg_stat_activity WHERE usesysid=a.role_oid AND datid IS DISTINCT FROM a.database_oid) THEN
+     RAISE EXCEPTION USING ERRCODE='55000', MESSAGE='fence foreign session';
+   END IF;
+   SELECT count(*) INTO live_count FROM pg_catalog.pg_stat_activity WHERE usesysid=a.role_oid AND datid=a.database_oid;
+   IF live_count>8 THEN RAISE EXCEPTION USING ERRCODE='55000', MESSAGE='fence session bound exceeded'; END IF;
++  IF EXISTS (SELECT 1 FROM pg_catalog.pg_stat_activity WHERE usesysid=a.role_oid AND datid=a.database_oid AND backend_type IS DISTINCT FROM 'client backend') THEN
++    RAISE EXCEPTION USING ERRCODE='55000', MESSAGE='fence backend type unavailable or unexpected';
++  END IF;
+   FOR backend IN SELECT pid FROM pg_catalog.pg_stat_activity WHERE usesysid=a.role_oid AND datid=a.database_oid AND backend_type='client backend' LOOP
+     IF NOT pg_catalog.pg_terminate_backend(backend.pid,5000) THEN
+       RAISE EXCEPTION USING ERRCODE='55000', MESSAGE='fence termination incomplete';
+
+--- R1/qualify.py
++++ R2/qualify.py
+@@ -32,10 +32,23 @@
+     if type(generation) is not int or not -(2**31)<=generation<2**31:raise ValueError('invalid generation')
+     return f"SELECT fence_guard.step('{uuid.UUID(str(instance))}'::uuid,{generation},{literal(role)},'{uuid.UUID(str(request))}'::uuid,{literal(action)});"
+ 
++FENCE_REASONS = (
++    'fence scope denied','fence authority denied','fence topology invalid',
++    'fence authority expired','fence closure not effective','fence closure not committed',
++    'fence closure lost','fence stats visibility missing','fence foreign session',
++    'fence session bound exceeded','fence backend type unavailable or unexpected',
++    'fence termination incomplete','fence sessions remain',
++)
++def fence_error_facts(stderr):
++    text=stderr.decode('utf8','replace')
++    states=sorted(set(re.findall(r'(?m)^(?:psql:[^\r\n]*?:\s+)?(?:ERROR|FATAL):\s+([0-9A-Z]{5}):',text)))
++    matches=[reason for reason in FENCE_REASONS if re.search(r'(?m)^(?:psql:[^\r\n]*?:\s+)?ERROR:\s+[0-9A-Z]{5}:\s+'+re.escape(reason)+r'\s*$',text)]
++    return {'sqlstates':states,'fence_reason':matches[0] if len(matches)==1 else 'unclassified'}
++
+ def checks_harness():
+     x=subprocess.run([sys.executable,'-B','-m','unittest','-v','test_fence'],cwd=HERE,env=q.clean_env(),capture_output=True,encoding='utf8',errors='replace',timeout=90)
+     m=re.search(r'Ran (\d+) tests? in ',x.stderr+x.stdout)
+-    require(x.returncode==0 and m and int(m.group(1))==12,'harness failure');return 12
++    require(x.returncode==0 and m and int(m.group(1))==18,'harness failure');return 18
+ 
+ class Fixture:
+     def __init__(self,pg):
+@@ -43,7 +56,11 @@
+     def admin(self,sql,db='fixture_source'):return self.pg.sql(db,sql).strip()
+     def role(self,r,sql,db='fixture_source'):return self.pg.val(r,sql,db)
+     def statement(self,r,action,**kw):return call(kw.get('instance',self.instance),kw.get('generation',1),kw.get('subject',r),kw.get('request',self.requests[r]),action)
+-    def step(self,r,action,**kw):return self.role('fixture_control',self.statement(r,action,**kw))
++    def step(self,r,action,**kw):
++        result=self.pg.role_sql('fixture_control',self.statement(r,action,**kw),ok=False)
++        if result.returncode:
++            raise q.ProbeFailure('fence_step_failed',role=r,action=action,**fence_error_facts(result.stderr))
++        return result.stdout.decode('utf8').strip()
+     def denied(self,r,sql,states=('42501',),db='fixture_source'):return self.pg.deny(r,sql,db,states)
+     def phase(self,r):return self.admin(f"SELECT phase FROM fence_guard.approvals WHERE subject='{r}'")
+     def state(self,r):return self.admin(f"SELECT rolcanlogin::text||','||has_database_privilege(oid,'fixture_source','CONNECT')::text FROM pg_roles WHERE rolname='{r}'")
+@@ -63,10 +80,13 @@
+         require(self.role('fixture_target_api','SELECT current_database()','fixture_restore')=='fixture_restore','foreign identity missing')
+         return {'synthetic_rows':3,'managed_roles':2,'generation':1,'foreign_database':True}
+     def permissions(self):
+-        require(self.admin("SELECT NOT (rolsuper OR rolcreaterole OR rolcreatedb OR rolreplication OR rolbypassrls) AND NOT pg_has_role(oid,'fixture_fence_owner','MEMBER') AND NOT pg_has_role(oid,'pg_signal_backend','MEMBER') FROM pg_roles WHERE rolname='fixture_control'")=='t','control privilege leak')
++        require(self.admin("SELECT NOT (rolsuper OR rolcreaterole OR rolcreatedb OR rolreplication OR rolbypassrls) AND NOT pg_has_role(oid,'fixture_fence_owner','MEMBER') AND NOT pg_has_role(oid,'pg_signal_backend','MEMBER') AND NOT pg_has_role(oid,'pg_read_all_stats','MEMBER') FROM pg_roles WHERE rolname='fixture_control'")=='t','control privilege leak')
+         require(self.admin("SELECT NOT rolcanlogin AND NOT rolsuper AND rolcreaterole AND NOT rolcreatedb FROM pg_roles WHERE rolname='fixture_fence_owner'")=='t','executor attributes mismatch')
+-        require(self.admin("SELECT count(*) FROM pg_auth_members m JOIN pg_roles r ON r.oid=m.member WHERE r.rolname='fixture_fence_owner'")=='3','executor memberships mismatch')
++        require(self.admin("SELECT count(*) FROM pg_auth_members m JOIN pg_roles r ON r.oid=m.member WHERE r.rolname='fixture_fence_owner'")=='4','executor memberships mismatch')
+         require(self.admin("SELECT count(*) FROM pg_auth_members m JOIN pg_roles r ON r.oid=m.member JOIN pg_roles t ON t.oid=m.roleid WHERE r.rolname='fixture_fence_owner' AND t.rolname IN ('fixture_api','fixture_worker') AND admin_option AND NOT inherit_option AND NOT set_option")=='2','executor admin scope mismatch')
++        require(self.admin("SELECT count(*) FROM pg_auth_members m JOIN pg_roles r ON r.oid=m.member JOIN pg_roles t ON t.oid=m.roleid WHERE r.rolname='fixture_fence_owner' AND t.rolname IN ('pg_signal_backend','pg_read_all_stats') AND NOT admin_option AND inherit_option AND NOT set_option")=='2','executor predefined membership mismatch')
++        require(self.admin("SELECT pg_has_role('fixture_fence_owner','pg_read_all_stats','USAGE') AND NOT pg_has_role('fixture_control','pg_read_all_stats','USAGE')")=='t','stats privilege boundary mismatch')
++        require(self.admin("SELECT NOT has_table_privilege('fixture_fence_owner','public.fence_probe','SELECT,UPDATE,INSERT,DELETE')")=='t','executor data privilege leak')
+         require(self.admin("SELECT count(*) FROM pg_auth_members m JOIN pg_roles r ON r.oid=m.roleid WHERE r.rolname='fixture_fence_owner'")=='0','executor reachable by membership')
+         require(self.admin("SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='fence_guard' AND p.prosecdef AND pg_get_userbyid(p.proowner)='fixture_fence_owner'")=='1','function ownership mismatch')
+         require(self.admin("SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace CROSS JOIN LATERAL aclexplode(COALESCE(p.proacl,acldefault('f',p.proowner))) a WHERE n.nspname='fence_guard' AND a.grantee=0")=='0','PUBLIC execute leak')
+@@ -100,6 +120,23 @@
+             if self.admin("SELECT count(*) FROM pg_stat_activity WHERE usename IN ('fixture_api','fixture_worker','fixture_target_api') AND wait_event='PgSleep'")=='3':return {'held_sessions':3,'uncommitted_writes':2}
+             require(not any(j.done() for j in self.jobs.values()),'held process exited early');time.sleep(.15)
+         raise ValueError('held sessions not observed')
++    def stats_visibility(self):
++        predicate=" WHERE usename IN ('fixture_api','fixture_worker')"
++        expr="SELECT count(*)::text||','||count(*) FILTER (WHERE backend_type='client backend')::text||','||count(*) FILTER (WHERE backend_type IS NULL)::text FROM pg_stat_activity"+predicate
++        require(self.admin(expr)=='2,2,0','admin session visibility mismatch')
++        require(self.role('fixture_control',expr)=='2,0,2','control session visibility mismatch')
++        require(self.admin('SET ROLE fixture_fence_owner; '+expr+'; RESET ROLE;')=='2,2,0','executor session visibility mismatch')
++        return {'admin_visible_types':2,'controller_masked_types':2,'executor_visible_types':2}
++    def missing_stats_refused(self):
++        self.admin("REVOKE pg_read_all_stats FROM fixture_fence_owner")
++        try:
++            result=self.pg.role_sql('fixture_control',self.statement('fixture_api','finish'),ok=False)
++            facts=fence_error_facts(result.stderr)
++            require(result.returncode!=0 and facts['sqlstates']==['55000'] and facts['fence_reason']=='fence stats visibility missing','missing stats refusal not causal')
++            require(self.phase('fixture_api')=='CLOSING' and self.count('fixture_api')==1,'missing stats changed state')
++            return facts
++        finally:
++            self.admin("GRANT pg_read_all_stats TO fixture_fence_owner WITH INHERIT TRUE, SET FALSE, ADMIN FALSE")
+     def rollback_test(self):
+         s=self.statement('fixture_api','close');f=self.statement('fixture_api','finish')
+         self.denied('fixture_control','BEGIN;'+s+f+'COMMIT;',('55000',))
+@@ -141,12 +178,14 @@
+         try:
+             q.check(r,'setup',f.setup);q.check(r,'effective_privileges',f.permissions);q.check(r,'authority_refusals',f.authority_refusals)
+             q.check(r,'held_sessions',f.held)
++            q.check(r,'stats_visibility',f.stats_visibility)
+             # Real PID obtained only from admin view, requester cannot supply a PID to step().
+             pid=f.admin("SELECT pid FROM pg_stat_activity WHERE usename='fixture_target_api'")
+             q.check(r,'raw_signal_refused',lambda:f.denied('fixture_control',f'SELECT pg_terminate_backend({int(pid)},5000)'))
+             q.check(r,'rollback_and_uncommitted_finish',f.rollback_test)
+             q.check(r,'api_close_committed',lambda:f.close_role('fixture_api'))
+             q.check(r,'interruption_state',lambda:require(f.phase('fixture_api')=='CLOSING' and f.count('fixture_api')==1,'interrupted state not observed'))
++            q.check(r,'missing_stats_refused',f.missing_stats_refused)
+             q.check(r,'api_finish',lambda:f.finish_role('fixture_api'))
+             q.check(r,'api_rollback_and_worker_live',lambda:require(f.admin('SELECT value FROM public.fence_probe WHERE id=1')=='10' and f.count('fixture_worker')==1 and f.count('fixture_target_api')==1 and f.role('fixture_worker','UPDATE public.fence_probe SET value=31 WHERE id=3 RETURNING value')=='31','selective fencing failed'))
+             q.check(r,'worker_close_committed',lambda:f.close_role('fixture_worker'))
+@@ -163,7 +202,7 @@
+ 
+ def main():
+     p=argparse.ArgumentParser();p.add_argument('--workspace',type=Path,default=Path(r'C:\mycode'));p.add_argument('--out',type=Path,default=Path.home()/'Downloads');p.add_argument('--preflight',action='store_true');a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True)
+-    r={'format':'operations-lot10c3/1','revision':'R1','status':'BLOCKED_OR_INCOMPLETE','started_at':utc(),'checks':{},'full_gates':{f'R10C-{i:02d}':'NOT_RUN' for i in range(1,13)},'limits':['synthetic SQL fixture, no real API/Worker/Prisma services in this lot','administrator is trusted publisher; real witness, signed authority, anti-rollback and physical isolation not implemented','NOLOGIN is cluster-wide; dedicated identities required; no absolute race-free fencing or drain claim','SECURITY DEFINER owner trusted; underlying CREATEROLE and pg_signal_backend are broader capabilities','audit transactional and local; requester can withhold commit; no autonomous enforcement or durable external journal','10C2 R2B PASS supplied as console transcript only; detailed native ZIP not available']};start=time.monotonic();verified=False
++    r={'format':'operations-lot10c3/1','revision':'R2','status':'BLOCKED_OR_INCOMPLETE','started_at':utc(),'checks':{},'full_gates':{f'R10C-{i:02d}':'NOT_RUN' for i in range(1,13)},'limits':['synthetic SQL fixture, no real API/Worker/Prisma services in this lot','administrator is trusted publisher; real witness, signed authority, anti-rollback and physical isolation not implemented','NOLOGIN is cluster-wide; dedicated identities required; no absolute race-free fencing or drain claim','SECURITY DEFINER owner trusted; underlying CREATEROLE, pg_signal_backend and pg_read_all_stats are broader capabilities','audit transactional and local; requester can withhold commit; no autonomous enforcement or durable external journal','10C2 R2B PASS supplied as console transcript only; detailed native ZIP not available']};start=time.monotonic();verified=False
+     try:
+         q.check(r,'pack_integrity',pack);q.check(r,'base10c2_integrity',b.pack);q.check(r,'owner_pins_before',lambda:b.owners(a.workspace));verified=True
+         q.check(r,'base_harness',b.harness);q.check(r,'harness_tests',checks_harness)
+
+--- R1/test_fence.py
++++ R2/test_fence.py
+@@ -28,4 +28,18 @@
+     def test_foreign_and_topology_checks(self):
+         for s in ('a.cluster_id IS DISTINCT FROM','a.database_oid IS DISTINCT FROM','current_oid IS DISTINCT FROM','pg_prepared_xacts','datid IS DISTINCT FROM a.database_oid','fence authority expired'):
+             self.assertIn(s,S)
++    def test_stats_grant_scoped(self):
++        self.assertIn('GRANT pg_read_all_stats TO fixture_fence_owner WITH INHERIT TRUE, SET FALSE, ADMIN FALSE;',S)
++        self.assertNotRegex(S,r'GRANT pg_read_all_stats TO fixture_control')
++    def test_stats_required_before_signal(self):
++        self.assertLess(S.index('fence stats visibility missing'),S.index('pg_catalog.pg_terminate_backend('))
++    def test_unknown_backend_refused_before_signal(self):
++        self.assertIn("backend_type IS DISTINCT FROM 'client backend'",S)
++        self.assertLess(S.index('fence backend type unavailable or unexpected'),S.index('pg_catalog.pg_terminate_backend('))
++    def test_reason_filtered(self):
++        self.assertEqual(x.fence_error_facts(b'ERROR:  55000: fence sessions remain\nDETAIL: secret\n'),{'sqlstates':['55000'],'fence_reason':'fence sessions remain'})
++    def test_unknown_reason_not_exported(self):
++        self.assertEqual(x.fence_error_facts(b'ERROR:  55000: secret arbitrary text\n'),{'sqlstates':['55000'],'fence_reason':'unclassified'})
++    def test_context_not_causal(self):
++        self.assertEqual(x.fence_error_facts(b'ERROR:  55000: unknown\nCONTEXT: fence sessions remain\n')['fence_reason'],'unclassified')
+ if __name__=='__main__':unittest.main()

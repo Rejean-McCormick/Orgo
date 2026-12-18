@@ -106,6 +106,8 @@ export class EducationService{
       const steps=p.steps.filter(x=>teacher||own(x.role)).map(x=>({
         id:x.id,role:x.role,instruction:x.instruction,kind:x.kind,curriculum_ids:x.curriculum_ids,status:tasks.get(x.id)?.status??'NOT_ADMITTED',
         submission:s.submissions[x.id]??null,activities:p.activities.filter(a=>a.step_id===x.id),
+        resources:(teacher||(row.status==='active'&&['IN_PROGRESS','COMPLETED'].includes(tasks.get(x.id)?.status??'')))
+          ?(p.resources??[]).filter(r=>r.step_id===x.id):[],
         waiting_for:teacher?x.depends_on.filter(d=>tasks.get(d)?.status!=='COMPLETED'):undefined,
       }));
       const fragments=p.fragments.filter(f=>teacher||own(f.holder_role)||(

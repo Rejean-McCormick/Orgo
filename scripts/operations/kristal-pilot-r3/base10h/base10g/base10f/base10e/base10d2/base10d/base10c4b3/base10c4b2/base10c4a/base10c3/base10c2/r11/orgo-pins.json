@@ -1,0 +1,13 @@
+{
+  "AGENTS.md": "8093a98da9de8e473662da6e297d4b17f2074d95ecdd0691e1298bd60775d240",
+  "package.json": "fb639f5c97ac46ac3007adb3dd581b2f9d2f6ce56a6fb571020bb15cb71b3725",
+  "apps/api/prisma/schema.prisma": "f3993b8ee3a2cc4c41a928f7506d35a3bcc77d636c7a0273f51c2ed916ad70a5",
+  "scripts/operations/backup.sh": "ae6ffe4ab6b6b529edb38d2ab8e3c1b1b489d9a36bcc74e510ba90e813a5a4d9",
+  "scripts/operations/restore.sh": "49c15bcea8d7b982b3e59926556ef60cb76a602bc33e0e51647246864e999275",
+  "docker-compose.yml": "858e86f25dc7c991609eeb951b1c4607199f5cfc6776974ff9f8ee83c6aafee8",
+  "apps/api/prisma/migrations/00000000000000_initial/migration.sql": "a57b5123a38b79db727db5edc0083f438849288e19ca178fb98ea364c9a6c65c",
+  "apps/api/prisma/migrations/20261207000000_role_esco_annotations/migration.sql": "d3fdeaf1f348ef1492f98c53755f09590afec450ee0e646ad13a56875c1580ef",
+  "apps/api/prisma/migrations/migration_lock.toml": "d6bae7899f05da956e1070ba5703455503208ef79e161acb18c93bfe3c6cd236",
+  "docs/Technical-Reference/TARGET_ARCHITECTURE.md": "ca6e38061af7b3ff70fb909001e869fdac222b8d0db1abbdaa8f350fba30d9a6",
+  "docs/Technical-Reference/LOCAL_VALIDATION.md": "d4e6f6765bafac5c4dab4e79d74f21f3e6646efbf7480e50e6ae34eff240a2a9"
+}

@@ -1,0 +1,15 @@
+{
+  "scope": "candidate fixture, not owner production adoption",
+  "gates": {
+    "R10D-01": {"requirement": "Authentic fresh signed draining after active, bound to launch and generation", "fixture": ["drain_tests_source","drain_transport_source"], "owner": "NOT_RUN_FULL_OWNER_SCOPE"},
+    "R10D-02": {"requirement": "Reject new operational HTTP admissions, readiness, and restart during draining", "fixture": ["new_http_refused_while_draining","restart_api_during_drain","restart_worker_during_drain"], "owner": "NOT_RUN_FULL_OWNER_SCOPE"},
+    "R10D-03": {"requirement": "Track admitted HTTP work, reject abort and uncertain outcome as clean", "fixture": ["held_real_work","admitted_http_completed","both_local_drained"], "owner": "NOT_RUN_FULL_OWNER_SCOPE"},
+    "R10D-04": {"requirement": "Stop new worker claims and wait for existing units/renewals", "fixture": ["admitted_work_terminal_successor_pending"], "owner": "NOT_RUN_FULL_OWNER_SCOPE"},
+    "R10D-05": {"requirement": "No automatic reopen, deadline or lost authority never clean", "fixture": ["drain_tests_source","no_clean_receipt_emergency"], "owner": "NOT_RUN_FULL_OWNER_SCOPE"},
+    "R10D-06": {"requirement": "Require both clean runtime exits then independent scoped fencing", "fixture": ["both_local_drained","independent_committed_fence"], "owner": "NOT_RUN_FULL_OWNER_SCOPE"},
+    "R10D-07": {"requirement": "Emergency fence without rewriting uncertain claims", "fixture": ["emergency_committed_fence","unresolved_claim_not_rewritten","capture_refused_no_archive"], "owner": "NOT_RUN_FULL_OWNER_SCOPE"},
+    "R10D-08": {"requirement": "Frozen source capture only after all eligibility prerequisites", "fixture": ["capture_gate","read_only_native_dump","restore_equal","source_unchanged"], "owner": "NOT_RUN_FULL_OWNER_SCOPE"},
+    "R10D-09": {"requirement": "Legacy non-regression and pinned sources unchanged", "fixture": ["legacy_pglite_regression","owner_pins_after"], "owner": "NOT_RUN_FULL_OWNER_SCOPE"},
+    "R10D-10": {"requirement": "Real durable witness, autonomous enforcement, effects reconciliation and Kristal publication", "fixture": [], "owner": "NOT_RUN_FULL_OWNER_SCOPE"}
+  }
+}
