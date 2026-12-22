@@ -240,7 +240,7 @@ export function OrgoApp({
   if (!authReady)
     return (
       <main className="login no-view">
-        <img className="standalone-logo" src="/logo_k.svg" alt="Orgo" />
+        <a href="http://127.0.0.1:47653/" target="_blank" rel="noopener noreferrer" aria-label="Open Wormhole" title="Open Wormhole" style={{ display: "block", width: "min(190px, 45vw)" }}><img style={{ width: "100%" }} className="standalone-logo" src="/logo_k.svg" alt="Orgo" /></a>
         <p>Restoring your session…</p>
       </main>
     );
@@ -248,7 +248,7 @@ export function OrgoApp({
   if (!section)
     return (
       <main className="login no-view">
-        <img className="standalone-logo" src="/logo_k.svg" alt="Orgo" />
+        <a href="http://127.0.0.1:47653/" target="_blank" rel="noopener noreferrer" aria-label="Open Wormhole" title="Open Wormhole" style={{ display: "block", width: "min(190px, 45vw)" }}><img style={{ width: "100%" }} className="standalone-logo" src="/logo_k.svg" alt="Orgo" /></a>
         <h1>Orgo</h1>
         <Empty>No view is authorized in this profile.</Empty>
         <select
@@ -280,7 +280,7 @@ export function OrgoApp({
     <div className={`app ${mode === "hosted" ? "hosted" : ""}`}>
       <aside className="sidebar">
         <div className="brand">
-          <img className="brand-logo" src="/logo_k.svg" alt="" aria-hidden="true" />
+          <a href="http://127.0.0.1:47653/" target="_blank" rel="noopener noreferrer" aria-label="Open Wormhole" title="Open Wormhole" style={{ display: "inline-flex" }}><img className="brand-logo" src="/logo_k.svg" alt="kOA" aria-hidden="true" /></a>
           <div>
             orgo<small>Organize and Go</small>
           </div>
@@ -622,7 +622,7 @@ function Login({
   return (
     <main className="login">
       <div className="login-story">
-        <img className="login-logo" src="/logo_k.svg" alt="Orgo" />
+        <a href="http://127.0.0.1:47653/" target="_blank" rel="noopener noreferrer" aria-label="Open Wormhole" title="Open Wormhole" style={{ display: "block", width: "min(210px, 62%)" }}><img style={{ width: "100%" }} className="login-logo" src="/logo_k.svg" alt="Orgo" /></a>
         <h1>
           From signal
           <br />

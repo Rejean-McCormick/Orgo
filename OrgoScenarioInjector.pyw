@@ -32,6 +32,50 @@ TEST_EMAIL = "e2e@example.test"
 TEST_PASSWORD = "Orgo-Test!2026-Labo#47"
 
 
+def _wormhole_button(parent):
+    """Open the navigator only after activation, without forwarding any workspace state."""
+    import webbrowser
+    from tkinter import PhotoImage, TclError, messagebox, ttk
+
+    def launch():
+        address = "http://127.0.0.1:47653/"
+        try:
+            if webbrowser.open_new_tab(address):
+                return
+        except (OSError, webbrowser.Error):
+            pass
+        messagebox.showerror("Wormhole", f"Aucun navigateur disponible. Ouvrez cette adresse manuellement.\n{address}", parent=parent)
+
+    label = "Ouvrir Wormhole"
+    button = ttk.Button(parent, text=label, command=launch, takefocus=True, cursor="hand2")
+    try:
+        button.logo = PhotoImage(master=button, data=(
+            "iVBORw0KGgoAAAANSUhEUgAAAC4AAAAUCAYAAADyWA/8AAACzElEQVR42s2Vz29UVRTHP+f2DVjeKB0C2GjK"
+            "tKhhgfwHEDYQ48YFhEQ3NISZYdoGEkBDAsGEGNKFhQKhM51OgSUrt7pz2YVxJRsSjSLFVI2GTtB5tDPvfllM"
+            "UeOP0Jl5JZ7kJu/lvu/7fu55552DJFa7Bo7li9li/mA7mmetVwqFzdli7mK7OkcbIac5UHl7Pv8yCUXQ4y9J"
+            "pNrVtQU+X6p+Jfg0DjSTBPTAaGEvcDBlwcSaggN4gnNg+7KjuUPdQL9x4sR6J00LK39TLv+85uDz5fIPmF1F"
+            "Vnp9ZGRrp+CNRnQe2BY0NNGJ3nUi6l2Kx4G4SfNKJ/rto0d3CN6XWenbavWn5wZ+98aNR8guCt4bLOYPtKO1"
+            "CxdcjM0C3sV2udMv5joVbpFNg76WMTWQy21arW7bj/N5ZLsFpXuVysJzB/+yUmkgOwv0u9TqMjc0dqQfbByo"
+            "B00+7ubndt2I71dmPwHmgOHB0cLbz5wDvmcSyHRT24mAS5JHJ1cuq0Mnj/T9Z4mMFN4S9i7w2zr1dJXtrsFb"
+            "7XH2C8Ft4FW/FIz/66A5darX0BSAYLKTvp04OIBvcgaoI45li/n9/zCJHn0IvIZYNEtNJuGZCPiDavWBwRXA"
+            "MM1sHRtL/1kiuTeB0wAyJr4vlR7+b8AB6m7dOLAANtgbL3/0tGcbNg2kgF82LPtrSfmZpKTeRXakkAfNAN6c"
+            "7ZH3u2iBY9IH96ZnJ5LySizjAPd/XbwJ3AGcPJ+BXV/ZWog3vDSVpFfXGe8/fDhMh2HYsOU0uAziODD8t8c+"
+            "l/wZC3oifBzB+ocuiqLvbt163DH40NjRrG/aTjmFYBlJoTMXyvs05vqQQhmhwYvARiAt/rjvA6ybUQAsAnUg"
+            "Amqt7mQRRg1Ux4jwqpnZ7xiPBTVJc0HcZBjjHdTyNwxJYLa0IvwrWQ2oGWscJgdkgAwCzNDTY7YYX3gCgF2R"
+            "FDNsRC4AAAAASUVORK5CYII="
+        ))
+        button.configure(image=button.logo, compound="left")
+    except TclError:
+        button.configure(text="kOA · " + label)
+
+    def activate(event):
+        button.invoke()
+        return "break"
+
+    button.bind("<Return>", activate)
+    return button
+
+
 def _windows_subprocess_kwargs() -> dict:
     """Keep node.exe/cmd.exe hidden when launched from a .pyw process."""
     if os.name != "nt":
@@ -83,7 +127,10 @@ class InjectorUI(tk.Tk):
         header.grid(row=0, column=0, sticky="ew")
         header.columnconfigure(0, weight=1)
 
-        ttk.Label(header, text=APP_TITLE, font=("Segoe UI", 18, "bold")).grid(row=0, column=0, sticky="w")
+        brand_row = ttk.Frame(header)
+        brand_row.grid(row=0, column=0, sticky="ew")
+        _wormhole_button(brand_row).pack(side="left", padx=(0, 10))
+        ttk.Label(brand_row, text=APP_TITLE, font=("Segoe UI", 18, "bold")).pack(side="left")
         ttk.Label(
             header,
             text="Template IA → validation → dry-run → injection contrôlée via l'API Orgo",

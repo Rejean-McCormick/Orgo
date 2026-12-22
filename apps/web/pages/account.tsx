@@ -54,7 +54,7 @@ export default function Account() {
         <meta name="referrer" content="no-referrer" />
       </Head>
       <section className="panel form-panel">
-        <img className="account-logo" src="/logo_k.svg" alt="Orgo" />
+        <a href="http://127.0.0.1:47653/" target="_blank" rel="noopener noreferrer" aria-label="Open Wormhole" title="Open Wormhole" style={{ display: "block", width: "min(190px, 52%)" }}><img style={{ width: "100%" }} className="account-logo" src="/logo_k.svg" alt="Orgo" /></a>
         <h1>
           {token ? "Set your password" : "Recover your access"}
         </h1>
