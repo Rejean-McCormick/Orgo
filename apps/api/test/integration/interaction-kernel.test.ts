@@ -1,4 +1,6 @@
 import 'reflect-metadata';
+import { decisionRouteKeys } from '../../src/orgo/integrations/interaction-kernel/decision-delivery';
+import { WorkService } from '../../src/orgo/modules/work/public';
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -351,4 +353,69 @@ test('Kor work status command records one task checkpoint with replay safety', a
   assert.equal(conflict.status, 409, JSON.stringify(conflict));
   assert.equal(conflict.error.code, 'IK_IDEMPOTENCY_CONFLICT');
   assert.equal(await db.taskComment.count({ where: { task_id: taskId } }), 1);
+});
+
+test('receipt lookup is read-only and waits for irreversible local work', async () => {
+  const key = `decision:5201:r2:orgo:${tenant}:default:execute:v1`;
+  const input = envelope(key, '2');
+  const { data: accepted } = await postIk(input, key);
+  const id = accepted.data.signal_id as string;
+  const read = async (acceptanceId = accepted.id, world = 'main') => {
+    const response = await fetch(`${base}/api/v3/ik/receipts/${id}`, {
+      headers: { Authorization: `Bearer ${bearer}`, 'Idempotency-Key': key,
+        'X-IK-Acceptance-ID': acceptanceId, 'X-Orgo-World-Key': world },
+    });
+    return { http: response.status, body: (await response.json() as any).data };
+  };
+  assert.equal((await read(randomUUID())).http, 404);
+  assert.equal((await read(accepted.id, 'other')).http, 404);
+  assert.deepEqual((await read()).body, accepted);
+  assert.equal(await worker.tick(), true);
+  assert.deepEqual((await read()).body, accepted);
+  const work = app.get(WorkService);
+  const ctx: ExecutionContext = { organizationId: tenant, actorUserId: null,
+    actorType: 'system', permissions: ['*'], roleIds: [], correlationId: randomUUID(), source: 'api' };
+  await db.$transaction(async (tx) => {
+    const link = await tx.signalTask.findFirstOrThrow({where: {signal_id: id, organization_id: tenant}});
+    const task = await work.getTask(ctx, link.task_id, tx);
+    const started = await work.changeTaskStatus(ctx, task.id, 'IN_PROGRESS', task.revision, tx);
+    await work.changeTaskStatus(ctx, task.id, 'COMPLETED', started.revision, tx);
+    const parent = await work.getCase(ctx, task.case_id!, tx);
+    await work.changeCaseStatus(ctx, parent.id, 'archived', parent.revision, tx);
+  });
+  const final = (await read()).body;
+  assert.equal(final.status, 'succeeded');
+  assert.equal(final.data.acceptance_id, accepted.id);
+  assert.equal(final.interaction_id, input.id);
+  assert.deepEqual((await read()).body, final);
+  assert.deepEqual((await postIk(input, key)).data, accepted);
+});
+
+test('parallel sources share one target without duplicating old or new intents', async () => {
+  const scoped = (world: string, revision: string) => {
+    const keys = decisionRouteKeys(world, '3', '5201', revision, tenant, 'main');
+    const seed = envelope(keys.key!, revision);
+    const source = { system: 'konnaxion', world, release: '3' };
+    return { ...seed, source, target: {...seed.target, world: 'main'},
+      artifact_refs: seed.artifact_refs.map(ref => ({...ref, owner: source})),
+      correlation_id: keys.key!.replace(/:/g, '.') };
+  };
+  const a = scoped('alpha', '3'), b = scoped('beta', '3');
+  const replies = await Promise.all([a, b, a, b].map(env => postIk(env, env.idempotency_key)));
+  assert.deepEqual(replies.map(reply => reply.status), [201, 201, 201, 201]);
+  assert.deepEqual(replies[0].data, replies[2].data);
+  assert.deepEqual(replies[1].data, replies[3].data);
+  assert.notEqual(replies[0].data.data.signal_id, replies[1].data.data.signal_id);
+  const changed = {...a, data: {...a.data, execution_scope: {changed: true}}};
+  assert.equal((await postIk(changed, changed.idempotency_key)).status, 409);
+  const legacy = (env: typeof a) => ({...env,
+    idempotency_key: `decision:5201:r${env.data.decision_revision}:orgo:${tenant}:main:execute:v1`,
+    correlation_id: 'decision:5201'});
+  const older = legacy(a);
+  assert.equal((await postIk(older, older.idempotency_key)).status, 409);
+  const c = scoped('alpha', '4'), d = legacy(c);
+  assert.equal((await postIk(d, d.idempotency_key)).status, 201);
+  assert.equal((await postIk(c, c.idempotency_key)).status, 409);
+  const e = scoped('beta', '4');
+  assert.equal((await postIk(e, e.idempotency_key)).status, 201);
 });

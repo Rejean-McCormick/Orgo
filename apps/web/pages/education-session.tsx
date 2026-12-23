@@ -4,6 +4,7 @@ import type { GetServerSideProps } from 'next';
 import Head from 'next/head';
 import { InstructionAudio, ResourceList, ResourceEditor, type MissionResource } from '../src/orgo/education-facet';
 import { OrgoClient, type Actor, can } from '../src/orgo/api';
+import { evidenceFiles, type ReviewedEvidence } from '../src/orgo/education-evidence';
 type Artifact={format:'koa.education-artifact/1';tool:string;summary:string;status:'candidate'};
 type Activity={tool:string;instruction:string;fallback:string};
 type Step={id:string;role:string;instruction:string;status:string;submission?:{status:string;text:string;feedback?:string;artifact?:Artifact};activities:Activity[];resources?:MissionResource[];curriculum_ids?:string[];waiting_for?:string[]};
@@ -53,7 +54,10 @@ export default function EducationSession({workshopLinks}: {workshopLinks:Worksho
   const [texts,setTexts]=useState<Record<string,string>>({}),[tools,setTools]=useState<Record<string,string>>({});
   const value=(key:string)=>texts[key]??'';
   const edit=(key:string,v:string)=>setTexts(old=>({...old,[key]:v}));
-  const clearPrivate=()=>{setView(null);setDraft(null);setTexts({});setArtifacts({});setTools({});setAssignments({});setChecked(false);setCourseChoices({});setTeamRole('');setTeamEdit('');};
+  // Keep only batch coordinates between clicks. Check the current account and
+  // fetch the same revision again before every teacher-requested download.
+  const [batches,setBatches]=useState<{id:string;revision:number;count:number}|null>(null);
+  const clearPrivate=()=>{setBatches(null);setView(null);setDraft(null);setTexts({});setArtifacts({});setTools({});setAssignments({});setChecked(false);setCourseChoices({});setTeamRole('');setTeamEdit('');};
   const verifyActor=async()=>{
     let me:Actor;
     try{me=await client.request<Actor>('auth/me');}catch(e){clearPrivate();setActor(null);throw e;}
@@ -111,6 +115,24 @@ export default function EducationSession({workshopLinks}: {workshopLinks:Worksho
   const field=(key:string,label:string)=><label style={{display:'block'}}>{label}<textarea maxLength={4000} rows={3} style={{display:'block',width:'100%'}} value={value(key)} onChange={e=>edit(key,e.target.value)}/></label>;
   const btn=(label:string,fn:()=>void,disabled=false,primary=false)=><button type="button" className="facet-action" data-primary={primary?true:undefined} disabled={working||disabled} onClick={fn}>{label}</button>;
   const importArtifact=(key:string,tool:string)=><label style={{display:'block'}}>Importer une production candidate {tool} (JSON facultatif, sans donnée personnelle)<input type="file" accept=".json,application/json" onChange={e=>{const f=e.target.files?.[0];if(!f)return;void run(async()=>{if(f.size>16000)throw Error('Production trop volumineuse');const a=JSON.parse(await f.text());if(a.format!=='koa.education-artifact/1'||a.status!=='candidate'||a.tool!==tool||typeof a.summary!=='string'||!a.summary.trim()||a.summary.length>2000||Object.keys(a).sort().join(',')!=='format,status,summary,tool')throw Error('Production candidate incompatible');setArtifacts(old=>({...old,[key]:a}));});}}/>{artifacts[key]&&<span> {artifacts[key].summary} {btn('Retirer',()=>setArtifacts(old=>{const next={...old};delete next[key];return next;}))}</span>}</label>;
+  const exportEvidence=(part=0)=>void run(async()=>{
+    if(!view?.teacher)return;
+    await verifyActor();
+    const data=await client.request<ReviewedEvidence>('education/sessions/'+view.id+'/evidence');
+    const files=evidenceFiles(data,view.id,view.revision);
+    if(files.length>1&&part===0){
+      setBatches({id:view.id,revision:view.revision,count:files.length});
+      return;
+    }
+    const file=files[(part||1)-1];
+    if(!file)throw Error('Ce lot est indisponible. Recommencez l’export.');
+    const suffix=files.length>1?'-r'+view.revision+'-'+part+'-sur-'+files.length:'';
+    const url=URL.createObjectURL(file);
+    try{
+      const a=document.createElement('a');
+      a.href=url;a.download='observations-education'+suffix+'.json';a.click();
+    }finally{setTimeout(()=>URL.revokeObjectURL(url),1000);}
+  });
   const card='facet-surface edu-card';
   const atelier=(tool:string)=>{
     const link=tool==='kolor'?undefined:workshopLinks[tool as keyof WorkshopLinks];
@@ -159,7 +181,12 @@ export default function EducationSession({workshopLinks}: {workshopLinks:Worksho
       <section className={card}><h2>{view.title}</h2><p>{view.fiction}</p><p>Séance : <strong>{statusLabel(view.status)}</strong> · révision {view.revision}</p>
       {!view.teacher&&<p>Ton rôle : {Array.isArray(view.roles)?view.roles.join(', '):''}{(view.team_size??1)>1&&` · équipe de ${view.team_size} élèves : une remise commune`}</p>}
       <p aria-live="polite">{view.steps.filter(s=>s.status==='COMPLETED').length} / {view.steps.length} activités validées</p>
-      <progress value={view.steps.filter(s=>s.status==='COMPLETED').length} max={Math.max(1,view.steps.length)} aria-label="Activités validées"/>{view.teacher&&btn('Exporter les observations validées',()=>void run(async()=>{await verifyActor();const data=await client.request('education/sessions/'+view.id+'/evidence');const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='observations-education.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}))}{view.teacher&&<p>Identifiant à transmettre uniquement aux membres autorisés : <code>{view.id}</code> {btn('Copier le lien de séance',()=>void run(async()=>{await navigator.clipboard.writeText(location.origin+location.pathname+'#session='+view.id);}))}</p>}
+      <progress value={view.steps.filter(s=>s.status==='COMPLETED').length} max={Math.max(1,view.steps.length)} aria-label="Activités validées"/>{view.teacher&&btn('Exporter les observations validées',()=>exportEvidence())}
+      {view.teacher&&batches&&batches.id===view.id&&batches.revision===view.revision&&<section>
+        <p>Export en {batches.count} lots pour Inkuisite. Téléchargez chaque lot de la révision {batches.revision}.</p>
+        {Array.from({length:batches.count},(_,index)=><span key={index}>{btn('Lot '+(index+1)+' sur '+batches.count,()=>exportEvidence(index+1))}</span>)}
+      </section>}
+      {view.teacher&&<p>Identifiant à transmettre uniquement aux membres autorisés : <code>{view.id}</code> {btn('Copier le lien de séance',()=>void run(async()=>{await navigator.clipboard.writeText(location.origin+location.pathname+'#session='+view.id);}))}</p>}
       {view.teacher&&view.teams&&['reviewed','active'].includes(view.status)&&<details><summary>Modifier une équipe / remplacer un élève</summary><p>Les travaux validés restent acquis au rôle. La remise en attente devra être vérifiée par la nouvelle équipe; un élève retiré perd l’accès aux indices. Vérifie la confidentialité avant tout transfert.</p>
       <label>Rôle <select value={teamRole} onChange={e=>{setTeamRole(e.target.value);setTeamEdit(view.teams?.[e.target.value]?.join('\n')??'');}}><option value="">Choisir un rôle</option>{Object.keys(view.teams).map(role=><option key={role}>{role}</option>)}</select></label>
       {teamRole&&<><label>UUID des membres (responsable en premier)<textarea rows={4} value={teamEdit} onChange={e=>setTeamEdit(e.target.value)}/></label>{btn('Confirmer la nouvelle équipe',()=>{if(window.confirm('Confirmer la nouvelle équipe et le transfert des productions communes ?'))void act('reteam',{role:teamRole,members:splitMembers(teamEdit),reviewed_transfer:true});},!splitMembers(teamEdit).length||splitMembers(teamEdit).some(m=>!uuid.test(m)))}</>}

@@ -1,13 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { z } from 'zod';
-import { Commands, type Tx } from '../../platform/database';
-import { DomainError, type ExecutionContext, parse } from '../../platform/contracts';
+import { Commands, Database, lock, type Tx } from '../../platform/database';
+import { DomainError, type ExecutionContext, parse, requirePermission, uuid } from '../../platform/contracts';
 import { IntakeService } from '../intake/intake.service';
 import { WorkflowService } from '../orchestration/workflow.service';
 import { WorkService } from '../work/public';
 import {
   decisionExecuteData,
   ikReceipt,
+  ikSha256,
   ikRequestFingerprint,
   ikSemanticProjection,
   interactionEnvelope,
@@ -17,6 +18,8 @@ import {
   type InteractionEnvelope,
 } from '../../integrations/interaction-kernel/contracts';
 
+import { decisionRouteKeys, distinctLegacyRoute, localExecutionOutcome } from '../../integrations/interaction-kernel/decision-delivery';
+
 const category = z.enum(['request','incident','update','report','distribution']);
 const severity = z.enum(['MINOR','MODERATE','MAJOR','CRITICAL']);
 const label = z.string().regex(/^[1-9]\d*\.[1-9][1-5](?:\.[A-Za-z0-9]+)*$/);
@@ -24,6 +27,7 @@ const label = z.string().regex(/^[1-9]\d*\.[1-9][1-5](?:\.[A-Za-z0-9]+)*$/);
 @Injectable()
 export class InteractionKernelService {
   constructor(
+    @Inject(Database) private readonly db: Database,
     @Inject(Commands) private readonly commands: Commands,
     @Inject(IntakeService) private readonly intake: IntakeService,
     @Inject(WorkflowService) private readonly workflow: WorkflowService,
@@ -152,6 +156,13 @@ export class InteractionKernelService {
   private async receiveDecision(original: ExecutionContext, envelope: InteractionEnvelope) {
     const data = this.validateDecision(original, envelope);
     const route = this.decisionRoute();
+    const keys = decisionRouteKeys(envelope.source.world, envelope.source.release,
+      envelope.subject.id, data.decision_revision, original.organizationId, envelope.target?.world);
+    const scoped = envelope.idempotency_key!.startsWith('decision:v2:');
+    if (scoped && (!keys.key || keys.key !== envelope.idempotency_key
+        || envelope.correlation_id !== keys.key.replace(/:/g, '.')
+        || !envelope.target?.organization || !envelope.target.world))
+      throw new DomainError('IK_IDEMPOTENCY_CONFLICT', 'Decision scope does not match its key', 409);
     const ctx: ExecutionContext = {
       ...original,
       idempotencyKey: envelope.idempotency_key!,
@@ -161,10 +172,26 @@ export class InteractionKernelService {
     const semantic = ikSemanticProjection(envelope);
     try {
       return await this.commands.run(ctx, 'ik.governance.decision.execute', semantic, async (tx: Tx) => {
+        // Reuse the existing Intake lock even across different command keys.
+        // A matching legacy record must be reconciled using its original key.
+        await lock(tx, `${ctx.organizationId}:signal:api:${keys.legacy}`);
+        const opposite = await tx.signal.findFirst({
+          where: {
+            organization_id: ctx.organizationId, source: 'api',
+            ...(scoped ? { external_reference: keys.legacy }
+              : keys.scoped ? { external_reference: keys.scoped }
+              : { external_reference: { startsWith: 'konnaxion:decision:v2:' },
+                  AND: [{ payload: { path: ['decision_id'], equals: envelope.subject.id } },
+                        { payload: { path: ['decision_revision'], equals: data.decision_revision } }] }),
+          },
+          select: { payload: true },
+        });
+        if (opposite && (!scoped || !distinctLegacyRoute(opposite.payload, envelope.source, envelope.target)))
+          throw new DomainError('IK_IDEMPOTENCY_CONFLICT', 'Existing decision uses another key generation', 409);
         const version = await this.workflow.activeVersionByCode(ctx, route.workflowCode, tx);
         const signal = await this.intake.accept(ctx, {
           source: 'api',
-          external_reference: `konnaxion:decision:${envelope.subject.id}:r${data.decision_revision}`,
+          external_reference: scoped ? keys.scoped! : keys.legacy,
           type: route.type,
           category: route.category,
           severity: route.severity,
@@ -309,6 +336,74 @@ export class InteractionKernelService {
         throw new DomainError('IK_IDEMPOTENCY_CONFLICT', error.message, 409, error.details);
       throw error;
     }
+  }
+
+  async decisionReceipt(ctx: ExecutionContext, signalId: string, acceptanceId: string) {
+    requirePermission(ctx, 'signals:read');
+    requirePermission(ctx, 'work:read');
+    const id = parse(uuid, signalId);
+    const originalId = parse(uuid, acceptanceId);
+    const key = ctx.idempotencyKey;
+    if (!key || key.length > 200)
+      throw new DomainError('IK_INVALID_ENVELOPE', 'Original Idempotency-Key required', 400);
+    return this.db.$transaction(async (tx) => {
+      const organization_id = ctx.organizationId;
+      const signal = await this.intake.get(ctx, id, tx);
+      const command = await tx.idempotencyRecord.findUnique({
+        where: { organization_id_operation_key: {
+          organization_id, operation: 'ik.governance.decision.execute', key,
+        } },
+      });
+      const saved = z.object({
+        specversion: z.literal('ik/1.1'), record_type: z.literal('receipt'),
+        status: z.literal('accepted'), id: uuid, interaction_id: z.string(),
+        correlation_id: z.string(), external_reference: z.string(),
+        source: z.object({ system: z.literal('orgo'), organization: z.string() }),
+        data: z.object({ signal_id: uuid, workflow_version_id: uuid, request_fingerprint: z.string() }),
+      }).safeParse(command?.response);
+      const payload = z.object({
+        source: z.object({ system: z.literal('konnaxion') }),
+        target: z.object({ system: z.literal('orgo'), organization: z.string(), world: z.string().optional() }),
+        interaction_id: z.string(), request_fingerprint: z.string(),
+      }).safeParse(signal.payload);
+      if (!saved.success || !payload.success || saved.data.id !== originalId
+          || saved.data.data.signal_id !== id || saved.data.external_reference !== `orgo:signal:${id}`
+          || signal.source !== 'api' || signal.idempotency_key !== key
+          || saved.data.source.organization !== organization_id
+          || saved.data.correlation_id !== signal.correlation_id
+          || saved.data.interaction_id !== payload.data.interaction_id
+          || saved.data.data.request_fingerprint !== payload.data.request_fingerprint
+          || payload.data.target.organization !== organization_id
+          || (payload.data.target.world || 'main') !== (ctx.worldKey || 'main'))
+        throw new DomainError('IK_TARGET_NOT_FOUND', 'Decision receipt unavailable', 404);
+      const accepted = saved.data;
+      if (signal.status !== 'PROCESSED') return command!.response;
+      const scope = { organization_id, signal_id: id };
+      const workflows = await tx.workflowInstance.findMany({ where: scope, take: 2 });
+      if (workflows.length !== 1) return command!.response;
+      const links = await tx.signalTask.findMany({ where: scope, take: 101 });
+      if (!links.length || links.length > 100) return command!.response;
+      // Keep Work's access checks for every linked entity, including restricted cases.
+      const items = [];
+      for (const link of links) items.push(await this.work.getTask(ctx, link.task_id, tx));
+      const parent = signal.case_id ? await this.work.getCase(ctx, signal.case_id, tx) : null;
+      const count = parent ? await tx.task.count({ where: { organization_id, case_id: parent.id } }) : 0;
+      const status = localExecutionOutcome(workflows[0], accepted.data.workflow_version_id, items, parent, count);
+      if (!status || items.some(item => !item.closed_at)) return command!.response;
+      const completed = Math.max(parent?.updated_at.getTime() ?? 0,
+        ...items.map(item => item.closed_at!.getTime()));
+      // A stable projection of irreversible Work transitions, never a second command.
+      return {
+        ...ikReceipt({
+          interactionId: accepted.interaction_id, organizationId: organization_id,
+          correlationId: accepted.correlation_id, externalReference: accepted.external_reference,
+          status, code: status === 'failed' ? 'IK_EXECUTION_FAILED' : null,
+          data: { ...accepted.data, acceptance_id: accepted.id },
+        }),
+        id: 'final-' + ikSha256([accepted.id, id, status]),
+        time: new Date(completed).toISOString(),
+      };
+    }, { isolationLevel: 'RepeatableRead' });
   }
 
   async receive(original: ExecutionContext, raw: unknown) {
