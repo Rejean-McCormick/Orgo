@@ -1,0 +1,22 @@
+services:
+  api:
+    ports: !override
+      - "127.0.0.1:21117:4000"
+    environment:
+      DATABASE_URL: ${ORGO_IK_TEST_DATABASE_URL:?Set the dedicated orgo_test database URL}
+      ORGO_PUBLIC_URL: http://127.0.0.1:21117
+      KOA_TANDEM_SSO_MODE: "off"
+      OIDC_ISSUER: ""
+      KOA_SHARED_OIDC_ISSUER: ""
+  worker:
+    environment:
+      DATABASE_URL: ${ORGO_IK_TEST_DATABASE_URL:?Set the dedicated orgo_test database URL}
+      KONNAXION_IK_URL: http://host.docker.internal:21131/api/integrations/ik/konnaxion/interactions/
+      ORGO_ALLOW_INSECURE_LOCAL_PROVIDER_HTTP: "true"
+      SMS_GATEWAY_URL: ""
+      WEBHOOK_GATEWAY_URL: ""
+      SMTP_URL: ""
+      DAAT_IK_URL: ""
+      KONNAXION_BRIDGE_URL: ""
+      ARCHITECT_BRIDGE_URL: ""
+      KOA_BRIDGE_URL: ""

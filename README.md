@@ -51,6 +51,8 @@ The native GitHub-hosted Orgo CI is active on the repository and exercises the a
 
 `LevelUpDiag-Orgo` is published as a separate repository with its own hosted self-test. Orgo also carries a cross-repository LevelUpDiag qualification workflow; its live badge above reflects the latest hosted run.
 
+The [guarded Konnaxion ↔ Orgo owner kit](validation/konnaxion-orgo-ik/README.md#dated-fakeplant-evidence) passed the isolated Fakeplant run on 30 December 2026. Use the [AI navigation index](docs/ai/INDEX.md) to find the owner contract and test for the workflow you are changing.
+
 The Kristal v6 migration is described in [`docs/status/2026-10-01-kristal-v6-integration.md`](docs/status/2026-10-01-kristal-v6-integration.md). A previously cited `VALIDATION_KRISTAL_V6.md` report is **not present** in the distributed source/documentation snapshots, so its reported architecture, syntax, scenario-injector (11/11), and link-check outcomes are **historical/unverified here**, not independently inspectable retained evidence. Do not treat these numbers as current CI or full deployment qualification; see the dated 2026-09-17 acceptance record for its own scope and rerun the appropriate tests for the working tree.
 
 The latest retained full production-acceptance campaign remains the dated 2026-09-17 record under [`docs/status/`](docs/status/). Hosted CI and LevelUpDiag provide current continuous verification; the dated acceptance record remains the historical full acceptance evidence.

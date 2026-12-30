@@ -48,6 +48,7 @@ If sources disagree, do not silently reconcile them. Follow the source with auth
 
 Use the narrowest evidence that can falsify the change, then broaden when needed:
 
+- For a Konnaxion ↔ Orgo transaction, use the [guarded owner kit](../../validation/konnaxion-orgo-ik/README.md#dedicated-fakeplant-profile-beside-an-existing-orgo-instance). Confirm an isolated test World, volumes and owner permissions before execution. The dated PASS applies to that local scenario.
 - Dependency or ownership change: `npm run check:architecture`.
 - Type-level API/web change: `npm run typecheck`.
 - API business-rule change: `npm run test`, then `npm run test:integration`.

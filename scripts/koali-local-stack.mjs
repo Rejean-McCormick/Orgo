@@ -1,6 +1,9 @@
-import { spawn } from 'node:child_process';
-import { readdir, readFile } from 'node:fs/promises';
+import { execFile, spawn } from 'node:child_process';
+import { mkdtemp, readdir, readFile, rm, rmdir, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { promisify } from 'node:util';
 import { PGlite } from '@electric-sql/pglite';
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 import { localPgliteUrl } from './koali-pglite-profile.mjs';
@@ -39,6 +42,53 @@ function runNpm(args) {
       else reject(new Error(`npm ${args.join(' ')} exited (${signal ?? code ?? 'unknown'})`));
     });
   });
+}
+
+async function hasCurrentPrismaClient() {
+  const apiRoot = path.join(root, 'apps', 'api');
+  const apiRequire = createRequire(path.join(apiRoot, 'package.json'));
+  const readJson = async file => JSON.parse(await readFile(file, 'utf8'));
+  const normalized = text => text.replaceAll('\r\n', '\n').trimEnd();
+
+  try {
+    const clientRequire = createRequire(apiRequire.resolve('@prisma/client'));
+    const generated = path.dirname(clientRequire.resolve('.prisma/client/default'));
+    clientRequire.resolve('.prisma/client/index');
+    const [installed, metadata, sourceSchema, generatedSchema] = await Promise.all([
+      readJson(apiRequire.resolve('@prisma/client/package.json')),
+      readJson(path.join(generated, 'package.json')),
+      readFile(path.join(apiRoot, 'prisma', 'schema.prisma'), 'utf8'),
+      readFile(path.join(generated, 'schema.prisma'), 'utf8'),
+    ]);
+    if (!installed.version || installed.version !== metadata.version) return false;
+    if (normalized(sourceSchema) === normalized(generatedSchema)) return true;
+
+    // Prisma formats its schema during generation. Compare a formatted copy to
+    // preserve the owner schema and the generated client used by running apps.
+    const cliPackage = apiRequire.resolve('prisma/package.json');
+    const cli = await readJson(cliPackage);
+    if (cli.version !== installed.version || !cli.bin?.prisma) return false;
+    const directory = await mkdtemp(path.join(tmpdir(), 'orgo-prisma-schema-'));
+    const schema = path.join(directory, 'schema.prisma');
+    try {
+      await writeFile(schema, sourceSchema, 'utf8');
+      await promisify(execFile)(process.execPath, [
+        path.resolve(path.dirname(cliPackage), cli.bin.prisma), 'format', '--schema', schema,
+      ], { cwd: directory, env, timeout: 10000 });
+      return normalized(await readFile(schema, 'utf8')) === normalized(generatedSchema);
+    } finally {
+      await rm(schema, { force: true });
+      await rmdir(directory);
+    }
+  } catch {
+    return false;
+  }
+}
+
+if (await hasCurrentPrismaClient()) {
+  console.log('[orgo:koali] Existing Prisma client matches the schema and package.');
+} else {
+  await runNpm(['run', 'db:generate']);
 }
 
 const db = await PGlite.create();
