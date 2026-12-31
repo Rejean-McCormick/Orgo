@@ -27,7 +27,8 @@
     "docs:screenshots": "npm --prefix tools/docs-screenshots run capture"
   },
   "overrides": {
-    "multer": "2.3.0"
+    "multer": "2.5.0",
+    "proxy-addr": "2.0.8"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.8",
