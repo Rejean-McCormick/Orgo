@@ -388,9 +388,28 @@ export class InteractionKernelService {
       for (const link of links) items.push(await this.work.getTask(ctx, link.task_id, tx));
       const parent = signal.case_id ? await this.work.getCase(ctx, signal.case_id, tx) : null;
       const count = parent ? await tx.task.count({ where: { organization_id, case_id: parent.id } }) : 0;
-      const status = localExecutionOutcome(workflows[0], accepted.data.workflow_version_id, items, parent, count);
+      const instance = workflows[0];
+      let impact;
+      if (parent && Array.isArray(instance.resolved_actions)
+          && instance.resolved_actions.length === 3
+          && z.object({ action: z.object({ type: z.literal('REQUEST_INTEGRATION') }) })
+            .safeParse(instance.resolved_actions[2]).success) {
+        const operations = await tx.integrationOperation.findMany({
+          where: {
+            organization_id, correlation_id: accepted.correlation_id,
+            subject_type: 'case', subject_id: parent.id,
+            provider: 'konnaxion', operation: 'publish_impact',
+          },
+          take: 2,
+        });
+        if (operations.length === 1) {
+          impact = { organization: organization_id, correlation: accepted.correlation_id, operation: operations[0] };
+        }
+      }
+      const status = localExecutionOutcome(instance, accepted.data.workflow_version_id, items, parent, count, impact);
       if (!status || items.some(item => !item.closed_at)) return command!.response;
       const completed = Math.max(parent?.updated_at.getTime() ?? 0,
+        impact?.operation.completed_at?.getTime() ?? 0,
         ...items.map(item => item.closed_at!.getTime()));
       // A stable projection of irreversible Work transitions, never a second command.
       return {
