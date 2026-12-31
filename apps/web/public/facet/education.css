@@ -5,7 +5,7 @@
 .edu-session .edu-shell{max-width:1280px;margin:auto;padding:var(--koa-space5)}
 .edu-session .edu-header{display:flex;justify-content:space-between;align-items:center;gap:var(--koa-space3);flex-wrap:wrap;padding:var(--koa-space3) max(var(--koa-space4),calc((100vw - 1232px)/2));background:var(--koa-surface);border-bottom:1px solid var(--koa-line)}
 .edu-session .edu-brand{display:flex;align-items:center;gap:var(--koa-space2);font-weight:650;text-decoration:none;color:var(--koa-text)}
-.edu-session .edu-brand img{width:48px;height:27px;object-fit:contain;background:var(--koa-brand-on-primary);border-radius:var(--koa-radius-small);padding:3px 4px}
+.edu-session .edu-brand img{width:40px;height:auto;box-sizing:content-box;background:var(--koa-brand-on-primary);border-radius:var(--koa-radius-small);padding:3px 4px}
 .edu-session .edu-brand small,.edu-session .edu-muted{color:var(--koa-muted);font-weight:400}
 .edu-session .edu-header-actions{display:flex;flex-wrap:wrap;gap:var(--koa-space2);align-items:center}
 .edu-session h1{font-size:var(--koa-facet-display);line-height:1.2;letter-spacing:-.025em;margin:0 0 var(--koa-space4);font-weight:650}

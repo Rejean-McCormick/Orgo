@@ -280,7 +280,7 @@ export function OrgoApp({
     <div className={`app ${mode === "hosted" ? "hosted" : ""}`}>
       <aside className="sidebar">
         <div className="brand">
-          <a href="http://127.0.0.1:47653/" target="_blank" rel="noopener noreferrer" aria-label="Open Wormhole" title="Open Wormhole" style={{ display: "inline-flex" }}><img className="brand-logo" src="/logo_k.svg" alt="kOA" aria-hidden="true" /></a>
+          <a href="http://127.0.0.1:47653/" target="_blank" rel="noopener noreferrer" aria-label="Open Wormhole" title="Open Wormhole" className="brand-link"><img className="brand-logo" src="/logo_k.svg" width={209} height={92} alt="" /></a>
           <div>
             orgo<small>Organize and Go</small>
           </div>

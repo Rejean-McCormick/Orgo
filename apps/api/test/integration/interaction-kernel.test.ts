@@ -236,13 +236,22 @@ before(async () => {
 });
 
 after(async () => {
-  if (app) await app.close();
-  restore('KONNAXION_DECISION_WORKFLOW_CODE', previousEnv.workflow);
-  restore('KONNAXION_DECISION_LABEL', previousEnv.label);
-  restore('KONNAXION_DECISION_TYPE', previousEnv.type);
-  restore('KONNAXION_DECISION_CATEGORY', previousEnv.category);
-  restore('KONNAXION_DECISION_SEVERITY', previousEnv.severity);
-  restore('KRISTAL_ARTIFACT_LABEL', previousEnv.kristalLabel);
+  try {
+    if (db && tenant) {
+      // Intake-only fixtures must not leak work into the next integration suite.
+      await db.outboxMessage.deleteMany({
+        where: { organization_id: tenant, status: { in: ['PENDING', 'PROCESSING'] } },
+      });
+    }
+  } finally {
+    restore('KONNAXION_DECISION_WORKFLOW_CODE', previousEnv.workflow);
+    restore('KONNAXION_DECISION_LABEL', previousEnv.label);
+    restore('KONNAXION_DECISION_TYPE', previousEnv.type);
+    restore('KONNAXION_DECISION_CATEGORY', previousEnv.category);
+    restore('KONNAXION_DECISION_SEVERITY', previousEnv.severity);
+    restore('KRISTAL_ARTIFACT_LABEL', previousEnv.kristalLabel);
+    if (app) await app.close();
+  }
 });
 
 test('Konnaxion decision admission creates one Signal and worker creates one Case/Task with replay safety', async () => {

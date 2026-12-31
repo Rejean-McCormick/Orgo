@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { before, after, test } from 'node:test';
+import { before, after, afterEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
@@ -190,6 +190,16 @@ before(async () => {
       token_hash: tokenHash(otherBearer),
       name: 'test',
       scopes: ['*'],
+    },
+  });
+});
+afterEach(async () => {
+  if (!db || !tenant || !otherTenant) return;
+  // The worker claims globally; each test owns only its synthetic organizations.
+  await db.outboxMessage.deleteMany({
+    where: {
+      organization_id: { in: [tenant, otherTenant] },
+      status: { in: ['PENDING', 'PROCESSING'] },
     },
   });
 });
@@ -681,16 +691,19 @@ test('deactivated intake actor cannot execute previously queued privileges', asy
     where: { id: userId },
     data: { status: 'disabled' },
   });
-  await worker.tick();
-  assert.equal(
-    (await db.outboxMessage.findFirstOrThrow({ where: { aggregate_id: id } }))
-      .status,
-    'DEAD',
-  );
-  await db.userAccount.update({
-    where: { id: userId },
-    data: { status: 'active' },
-  });
+  try {
+    await worker.tick();
+    assert.equal(
+      (await db.outboxMessage.findFirstOrThrow({ where: { aggregate_id: id } }))
+        .status,
+      'DEAD',
+    );
+  } finally {
+    await db.userAccount.update({
+      where: { id: userId },
+      data: { status: 'active' },
+    });
+  }
 });
 test('HR extension is atomic with canonical restricted work', async () => {
   const result = await api('hr/cases', 'POST', {

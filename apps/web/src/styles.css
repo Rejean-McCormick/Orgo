@@ -1,26 +1,19 @@
 :root {
   /* Orgo brand palette. Keep --brand at the canonical brand color. */
-  --brand: #1e6864;
-  --brand-hover: #17534f;
+  --brand: var(--koa-brand-primary);
+  --brand-hover: var(--koa-brand-hover);
   --brand-strong: #154945;
   --brand-ink: #174f4c;
   --brand-muted: #527c79;
-  --brand-focus: #7fb7b3;
+  --brand-focus: var(--koa-focus);
   --brand-soft: #dcebea;
   --brand-soft-strong: #d2e5e3;
   --brand-surface: #edf5f4;
   --brand-surface-strong: #e5f0ef;
   --brand-border: #c9dcda;
-  font-family:
-    Inter,
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    sans-serif;
-  color: #26352f;
-  background: #f5f6f3;
+  font-family: var(--koa-font-ui);
+  color: var(--koa-text);
+  background: var(--koa-canvas);
   /* Standard UI copy should read at roughly browser-address-bar size at 100% zoom. */
   font-size: 16px;
   line-height: 1.5;
@@ -40,9 +33,9 @@ textarea {
 }
 button {
   cursor: pointer;
-  border: 1px solid #d8ded7;
-  background: #fff;
-  border-radius: 7px;
+  border: 1px solid var(--koa-control-line);
+  background: var(--koa-surface);
+  border-radius: var(--koa-facet-control-radius);
   padding: 9px 14px;
   color: inherit;
   transition: background 0.15s;
@@ -66,10 +59,10 @@ select,
 textarea {
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid #d6ddd5;
-  border-radius: 6px;
-  background: #fff;
-  color: #24372e;
+  border: 1px solid var(--koa-control-line);
+  border-radius: var(--koa-facet-control-radius);
+  background: var(--koa-surface);
+  color: var(--koa-text);
 }
 textarea {
   resize: vertical;
@@ -97,8 +90,8 @@ label {
 .sidebar {
   width: 238px;
   flex: none;
-  background: #edf3f2;
-  border-right: 1px solid #d8e4e2;
+  background: var(--koa-surface);
+  border-right: 1px solid var(--koa-line);
   padding: 30px 20px;
   display: flex;
   flex-direction: column;
@@ -122,6 +115,18 @@ label {
   text-transform: uppercase;
   color: #79837b;
   font-weight: 500;
+}
+.brand-link {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-height: var(--koa-target-size);
+  padding-inline: var(--koa-space1);
+  border-radius: var(--koa-facet-control-radius);
+}
+.brand-link:focus-visible {
+  outline: 2px solid var(--koa-focus);
+  outline-offset: 2px;
 }
 .brand-logo {
   width: 46px;
@@ -178,8 +183,8 @@ label {
   padding: 11px 13px;
 }
 .sidebar nav button.active {
-  background: var(--brand-soft);
-  color: var(--brand-strong);
+  background: var(--koa-selection);
+  color: var(--koa-text);
   font-weight: 600;
 }
 .nav-dot {
@@ -216,13 +221,13 @@ label {
 }
 .topbar {
   height: 76px;
-  border-bottom: 1px solid #dce7e5;
+  border-bottom: 1px solid var(--koa-line);
   padding: 0 38px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #fafbf8;
-  color: #758176;
+  background: var(--koa-surface);
+  color: var(--koa-muted);
   font-size: 14px;
 }
 .search {
@@ -629,10 +634,10 @@ pre {
   min-height: 100vh;
   display: grid;
   grid-template-columns: 1.1fr 1fr;
-  background: #fff;
+  background: var(--koa-surface);
 }
 .login-story {
-  background: #e7f0ef;
+  background: var(--koa-canvas);
   padding: clamp(40px, 10vw, 150px) clamp(35px, 8vw, 110px);
   display: flex;
   flex-direction: column;
@@ -645,16 +650,16 @@ pre {
   margin-bottom: 10px;
 }
 .login-story h1 {
-  font-size: clamp(34px, 4vw, 60px);
-  line-height: 1.15;
-  letter-spacing: -2px;
+  font-size: var(--koa-facet-display);
+  line-height: 1.2;
+  letter-spacing: -.03em;
   margin: 30px 0;
   color: var(--brand-strong);
 }
 .login-story p {
   max-width: 380px;
   font-size: 18px;
-  color: #607f7c;
+  color: var(--koa-muted);
 }
 .story-line {
   display: flex;
