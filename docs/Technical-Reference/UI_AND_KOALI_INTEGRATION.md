@@ -130,6 +130,14 @@ System
 
 The outer shell knows which module is active. Orgo knows how work is performed inside Orgo. Do not merge both layers into one large Koali sidebar.
 
+## Keyboard navigation
+
+In Orgo, the explorer works inside the current document. When Koali hosts Orgo, use the shell to find the frame and the Orgo controls to navigate inside it. The World selector includes the current selection in its accessible name.
+
+From the start of the page, press Tab to reach **Skip to main content** and again for **Explore page**. Press Enter, type a name or choose a category, then select a result. Focus moves to the original control. Press Enter again to activate it. Escape closes the explorer and restores focus to its opener.
+
+**Local check on 31 December 2026.** The standalone web entry passed all four checks. The test used an isolated frontend without a live operations service. The check covered the explorer, search field, focus restoration and main content shortcut. Screen reader and braille use remain to be tested.
+
 ## 5. Orgo UI composition model
 
 The canonical UI principle is not “build the full Control Panel and hide items for smaller interfaces.”

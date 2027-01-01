@@ -4,6 +4,8 @@
 
 # Orgo
 
+Use **Explore page** to find and focus a control in Orgo. See [keyboard navigation in standalone and hosted views](docs/Technical-Reference/UI_AND_KOALI_INTEGRATION.md#keyboard-navigation).
+
 [![Orgo CI](https://github.com/Rejean-McCormick/Orgo/actions/workflows/ci.yml/badge.svg)](https://github.com/Rejean-McCormick/Orgo/actions/workflows/ci.yml)
 [![LevelUpDiag qualification](https://github.com/Rejean-McCormick/Orgo/actions/workflows/levelupdiag.yml/badge.svg)](https://github.com/Rejean-McCormick/Orgo/actions/workflows/levelupdiag.yml)
 [![LevelUpDiag-Orgo self-test](https://github.com/Rejean-McCormick/LevelUpDiag-Orgo/actions/workflows/self-test.yml/badge.svg)](https://github.com/Rejean-McCormick/LevelUpDiag-Orgo/actions/workflows/self-test.yml)

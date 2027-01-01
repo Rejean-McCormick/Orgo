@@ -241,7 +241,7 @@ export function OrgoApp({
     return (
       <main className="login no-view">
         <a href="http://127.0.0.1:47653/" target="_blank" rel="noopener noreferrer" aria-label="Open Wormhole" title="Open Wormhole" style={{ display: "block", width: "min(190px, 45vw)" }}><img style={{ width: "100%" }} className="standalone-logo" src="/logo_k.svg" alt="Orgo" /></a>
-        <p>Restoring your session…</p>
+        <p role="status">Restoring your session…</p>
       </main>
     );
   if (!actor) return <Login client={client} onLogin={setActor} />;
@@ -300,11 +300,12 @@ export function OrgoApp({
             ))}
           </select>
         </label>
-        <nav aria-label="Navigation Orgo">
+        <nav aria-label="Orgo navigation">
           {allowed.map((s) => (
             <button
               key={s}
               className={s === section ? "active" : ""}
+              aria-current={s === section ? "page" : undefined}
               onClick={() => go(s)}
             >
               <span className="nav-dot" />
@@ -341,6 +342,7 @@ export function OrgoApp({
             <input
               ref={searchRef}
               aria-label="Search this view"
+              aria-keyshortcuts="Control+k Meta+k"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Title or label…"
@@ -423,7 +425,7 @@ export function OrgoApp({
             <div className={`content-grid ${selected ? "with-detail" : ""}`}>
               <section className="panel">
                 <div className="panel-heading">
-                  <strong>
+                  <strong role="status">
                     {loading
                       ? "Loading…"
                       : `${total} item${total !== 1 ? "s" : ""}`}
@@ -432,14 +434,14 @@ export function OrgoApp({
                 </div>
                 {data.length ? (
                   <div className="table-scroll">
-                    <table>
+                    <table aria-label={definition.label}>
                       <thead>
                         <tr>
-                          <th>
+                          <th scope="col">
                             {section === "people" ? "Person" : "Item"}
                           </th>
-                          <th>Status</th>
-                          <th>Date</th>
+                          <th scope="col">Status</th>
+                          <th scope="col">Date</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -457,6 +459,7 @@ export function OrgoApp({
                               ].includes(section) ? (
                                 <button
                                   className="row-link"
+                                  aria-current={rowId(row) === id ? "true" : undefined}
                                   onClick={() =>
                                     navigate(`${section}/${rowId(row)}`)
                                   }
@@ -665,7 +668,7 @@ function Login({
           />
         </label>
         {sso?.tandem_sso_mode === "enforce" && (
-          <p>Connexion SSO kOA requise pour l’organisation jumelée.
+          <p lang="fr-CA">Connexion SSO kOA requise pour l’organisation jumelée.
              La connexion locale est réservée au compte administratif de secours.</p>
         )}
         <ErrorMessage error={error} />

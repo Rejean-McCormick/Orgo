@@ -67,7 +67,7 @@ export function WorldSelector({ actor }: { actor: Actor }) {
     <label className="world-label">
       World
       <select
-        aria-label="World actif"
+        aria-label="Active world"
         value={selected}
         disabled={loading || worlds.length === 0}
         onChange={(event) => {
@@ -89,7 +89,7 @@ export function WorldSelector({ actor }: { actor: Actor }) {
           </option>
         ))}
       </select>
-      <small className={error ? "world-status is-error" : "world-status"}>
+      <small role="status" lang="fr-CA" className={error ? "world-status is-error" : "world-status"}>
         {error || (loading ? "Chargement des Worlds…" : `${worlds.length} World${worlds.length === 1 ? "" : "s"} disponible${worlds.length === 1 ? "" : "s"}`)}
       </small>
     </label>
