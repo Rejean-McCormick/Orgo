@@ -50,7 +50,7 @@ docker compose -p orgo-ik-test -f docker-compose.yml -f validation/konnaxion-org
 
 From the Konnaxion backend, set `KX_IK_DOCKER_E2E_ORGO_PORT=21117` when
 starting Django and Celery with the existing `docker-compose.e2e-db.local.yml`
-and `docker-compose.worlds.local.yml` overlays. In kOADiag, select the
+and `docker-compose.worlds.local.yml` overlays. In kOA-Diag, select the
 dedicated Fakeplant profile on `21117`, attest the isolated data targets, and
 require a clean preflight before starting the transaction.
 
@@ -76,7 +76,7 @@ The runtime script does not mark the integration qualified unless all assertions
 
 ## Dated Fakeplant evidence
 
-On 30 December 2026, the guarded kOADiag run `20261230T191401Z-d98d1d` returned the kit `PASS` marker for the synthetic World `fp-electromecanique-informatique` on Orgo `21117` and Konnaxion `21131`. The principal Orgo kept serving on `21111`. The retained summary marks the optional detailed observation lines `ABSENTES`. The local result covers the executed scenario and isolated data targets.
+On 30 December 2026, the guarded kOA-Diag run `20261230T191401Z-d98d1d` returned the kit `PASS` marker for the synthetic World `fp-electromecanique-informatique` on Orgo `21117` and Konnaxion `21131`. The principal Orgo kept serving on `21111`. The retained summary marks the optional detailed observation lines `ABSENTES`. The local result covers the executed scenario and isolated data targets.
 
 ## Narrow repository tests
 
