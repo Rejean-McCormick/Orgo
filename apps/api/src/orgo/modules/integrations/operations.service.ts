@@ -19,6 +19,7 @@ import {
   hash,
 } from '../../platform/contracts';
 import { WorkService } from '../work/public';
+import { decisionOrigin, RECONSIDERATION_OPERATION, recommendation } from '../../integrations/konnaxion/reconsideration';
 
 export const providers = ['kristal', 'konnaxion', 'architect', 'koa'] as const;
 export const operationInput = z
@@ -39,12 +40,21 @@ export class OperationsService {
   async request(ctx: ExecutionContext, raw: unknown, key: string, tx: Tx) {
     requirePermission(ctx, 'integrations:write');
     const input = parse(operationInput, raw);
+    const reconsideration = input.provider === 'konnaxion' && input.operation === RECONSIDERATION_OPERATION;
+    if (reconsideration && input.subject_type !== 'case')
+      throw new DomainError('INVALID_RECONSIDERATION', 'A governed case is required', 422);
     const subject = input.subject_type === 'task'
       ? await this.work.getTask(ctx, input.subject_id, tx)
       : await this.work.getCase(ctx, input.subject_id, tx);
-    const requestMetadata = input.provider === 'kristal' && input.operation === 'build'
-      ? this.kristalBuildRequest(ctx, input.subject_type, subject, input.request)
-      : input.request;
+    let requestMetadata = input.request;
+    let delivery = ctx;
+    if (reconsideration) {
+      const origin = await this.decisionForCase(ctx, input.subject_id, tx);
+      requestMetadata = { origin, recommendation: parse(recommendation, input.request) };
+      delivery = { ...ctx, correlationId: origin.correlation_id, causationId: origin.interaction_id };
+    } else if (input.provider === 'kristal' && input.operation === 'build') {
+      requestMetadata = this.kristalBuildRequest(ctx, input.subject_type, subject, input.request);
+    }
     const operation = await tx.integrationOperation.create({
       data: {
         organization_id: ctx.organizationId,
@@ -53,20 +63,54 @@ export class OperationsService {
         subject_type: input.subject_type,
         subject_id: input.subject_id,
         idempotency_key: key,
-        correlation_id: ctx.correlationId,
+        correlation_id: delivery.correlationId,
         request_metadata: json(requestMetadata),
       },
     });
-    await enqueue(tx, ctx, 'integration', operation.id, {});
+    await enqueue(tx, delivery, 'integration', operation.id, {});
     await recordEvent(
       tx,
-      ctx,
+      delivery,
       input.subject_type,
       input.subject_id,
       'IntegrationRequested',
       { operation_id: operation.id, provider: input.provider },
     );
     return operation;
+  }
+
+  private async decisionForCase(ctx: ExecutionContext, caseId: string, tx: Tx) {
+    requirePermission(ctx, 'signals:read');
+    const missing = () => new DomainError('RECONSIDERATION_SCOPE_MISMATCH', 'A single admitted decision is required', 409);
+    const organization_id = ctx.organizationId;
+    const signals = await tx.signal.findMany({
+      where: { organization_id, case_id: caseId, status: 'PROCESSED', source: 'api',
+        external_reference: { startsWith: 'konnaxion:decision:' } },
+      take: 2,
+    });
+    const signal = signals[0];
+    if (signals.length !== 1 || !signal.idempotency_key) throw missing();
+    const parsed = decisionOrigin.safeParse(signal.payload);
+    if (!parsed.success) throw missing();
+    const origin = parsed.data;
+    if (origin.target.organization !== organization_id || origin.correlation_id !== signal.correlation_id ||
+        (origin.source.organization && origin.source.organization !== organization_id) ||
+        (origin.target.world || 'main') !== (ctx.worldKey || 'main')) throw missing();
+    const command = await tx.idempotencyRecord.findUnique({
+      where: { organization_id_operation_key: {
+        organization_id, operation: 'ik.governance.decision.execute', key: signal.idempotency_key,
+      } },
+    });
+    const receipt = z.object({
+      specversion: z.literal('ik/1.1'), record_type: z.literal('receipt'),
+      status: z.literal('accepted'), interaction_id: z.literal(origin.interaction_id),
+      correlation_id: z.literal(origin.correlation_id),
+      source: z.object({ system: z.literal('orgo'), organization: z.literal(organization_id) }),
+      external_reference: z.literal('orgo:signal:' + signal.id),
+      data: z.object({ signal_id: z.literal(signal.id), request_fingerprint: z.literal(origin.request_fingerprint) }),
+    }).safeParse(command?.response);
+    if (!receipt.success) throw missing();
+    return origin;
   }
   private kristalBuildRequest(
     ctx: ExecutionContext,
@@ -117,6 +161,8 @@ export class OperationsService {
     });
     if (!op) throw new DomainError('NOT_FOUND', 'Operation not found', 404);
     requirePermission(ctx, `${op.provider}:callback`);
+    if (op.provider === 'konnaxion' && op.operation === RECONSIDERATION_OPERATION)
+      throw new DomainError('FINAL_RECEIPT_FORBIDDEN', 'Reconsideration events have no final receipt', 409);
     if (['SUCCEEDED', 'FAILED'].includes(op.status)) {
       if (hash(op.receipt) !== hash(input))
         throw new DomainError(

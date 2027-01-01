@@ -15,6 +15,7 @@ import { IdentityService } from '../../modules/identity/identity.service';
 import { IntegrationPort, DeliveryError } from '../../integrations/port';
 import { KristalAdapter } from '../../integrations/kristal/kristal.adapter';
 import { KonnaxionAdapter } from '../../integrations/konnaxion/konnaxion.adapter';
+import { RECONSIDERATION_OPERATION } from '../../integrations/konnaxion/reconsideration';
 import { ArchitectAdapter } from '../../integrations/architect/architect.adapter';
 import { KoaAdapter } from '../../integrations/koa/koa.adapter';
 
@@ -173,6 +174,9 @@ export class OutboxWorker {
       });
       await this.complete(message, async (tx) => {
         await lock(tx, `integration:${operation.id}`);
+        // Acceptance closes event delivery only. Commands still await their final receipt.
+        const pending = receipt.status === 'accepted' &&
+          !(operation.provider === 'konnaxion' && operation.operation === RECONSIDERATION_OPERATION);
         const current = await tx.integrationOperation.findUniqueOrThrow({
           where: { id: operation.id },
         });
@@ -180,10 +184,10 @@ export class OutboxWorker {
         await tx.integrationOperation.update({
           where: { id: operation.id },
           data: {
-            status: receipt.status === 'accepted' ? 'RUNNING' : 'SUCCEEDED',
+            status: pending ? 'RUNNING' : 'SUCCEEDED',
             receipt: json(receipt),
             external_reference: receipt.external_reference,
-            completed_at: receipt.status === 'accepted' ? null : new Date(),
+            completed_at: pending ? null : new Date(),
             error: null,
           },
         });

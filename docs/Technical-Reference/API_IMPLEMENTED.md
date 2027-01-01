@@ -130,6 +130,9 @@ Total: **116 routes** (controller decorators observed in the 2026-11-23 snapshot
 ## Interaction Kernel
 
 - `POST /api/v3/ik/interactions` — authenticated machine boundary for `governance.decision.execute/1.0.0` and `kristal.artifact.ready/2.0.0`. Konnaxion decisions resolve the configured active workflow; Da’at artifact-ready events persist a Kristal artifact Signal and optionally queue the configured Kristal artifact workflow.
+- `POST /api/v3/integration-operations` with `provider: "konnaxion"` and `operation: "recommend_reconsideration"` queues an `operational.reconsideration.recommended/1.0.0` event. Supply the case UUID as `subject_id`, set `subject_type` to `case` and send `request.reason_codes` with 1–100 nonempty codes and an optional `request.summary`. The caller needs case access, `signals:read`, `integrations:write` and an idempotency key.
+
+Orgo resolves the decision and participant scope from the single processed decision Signal and its original acceptance record. The worker sends the recommendation through the configured Konnaxion IK endpoint. A matching acceptance receipt completes delivery and preserves the receipt identifier. Replays retain the same event identity. The event carries `authority_effect: "none"`, forbids a final receipt and leaves the case and decision unchanged.
 
 This endpoint is implemented in the main Orgo product, not `Orgo_Worlds`. End-to-end Konnaxion↔Orgo qualification remains pending.
 

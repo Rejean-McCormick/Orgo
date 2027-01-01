@@ -20,6 +20,7 @@ export class InteractionKernelHttpBridge implements IntegrationPort {
     private readonly buildEnvelope: (request: IntegrationRequest) => InteractionEnvelope,
     private readonly fetcher: typeof fetch = fetch,
     private readonly scopedKsmLocal = false,
+    private readonly verifyReceipt?: (event: InteractionEnvelope, value: unknown) => string,
   ) {}
   async execute(request: IntegrationRequest): Promise<IntegrationReceipt> {
     if (!this.endpoint) throw new DeliveryError('PROVIDER_UNCONFIGURED');
@@ -60,10 +61,12 @@ export class InteractionKernelHttpBridge implements IntegrationPort {
       const value = await response.json();
       const result = receiptSchema.safeParse(value);
       if (!result.success) throw new DeliveryError('INVALID_RECEIPT', false);
+      const receiptId = this.verifyReceipt?.(envelope, value);
       this.failures = 0;
       this.openUntil = 0;
       return {
         status: result.data.status,
+        ...(receiptId ? { receipt_id: receiptId } : {}),
         ...(result.data.external_reference ? { external_reference: result.data.external_reference } : {}),
         data: result.data.data,
       };

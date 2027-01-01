@@ -1,5 +1,7 @@
 import 'reflect-metadata';
 import { decisionRouteKeys } from '../../src/orgo/integrations/interaction-kernel/decision-delivery';
+import { KonnaxionAdapter } from '../../src/orgo/integrations/konnaxion/konnaxion.adapter';
+import { checkReconsiderationReceipt, RECONSIDERATION_OPERATION } from '../../src/orgo/integrations/konnaxion/reconsideration';
 import { WorkService } from '../../src/orgo/modules/work/public';
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -230,6 +232,9 @@ before(async () => {
         'work:write',
         'work:read',
         'work:comment',
+        'integrations:write',
+        'integrations:callback',
+        'konnaxion:callback',
       ],
     },
   });
@@ -292,6 +297,96 @@ test('Konnaxion decision admission creates one Signal and worker creates one Cas
   );
 });
 
+
+test('reconsideration follows the admitted case and closes on acceptance without changing Work', async (t) => {
+  const key = decisionRouteKeys('test-world', '3', '5201', '22', tenant, 'main').key!;
+  const seed = envelope(key, '22');
+  const source = { system: 'konnaxion', world: 'test-world', release: '3' };
+  const command = { ...seed, source, target: { ...seed.target, world: 'main' },
+    artifact_refs: seed.artifact_refs.map(ref => ({ ...ref, owner: source })),
+    correlation_id: key.replace(/:/g, '.') };
+  const accepted = await postIk(command, key);
+  assert.equal(accepted.status, 201);
+  assert.equal(await worker.tick(), true);
+  const signal = await db.signal.findUniqueOrThrow({ where: { id: accepted.data.data.signal_id } });
+  assert.ok(signal.case_id);
+  const before = await db.case.findUniqueOrThrow({ where: { id: signal.case_id } });
+  const url = base + '/api/v3/integration-operations';
+  const input = { provider: 'konnaxion', operation: RECONSIDERATION_OPERATION, subject_type: 'case',
+    subject_id: signal.case_id, request: { reason_codes: ['DELIVERY_DELAY'], summary: 'Review schedule' } };
+  const request = async (body: unknown, idempotency = randomUUID(), path = '', world = 'main') => {
+    const reply = await fetch(url + path, { method: 'POST', headers: {
+      'Content-Type': 'application/json', Authorization: 'Bearer ' + bearer,
+      'Idempotency-Key': idempotency, 'X-Orgo-World-Key': world,
+    }, body: JSON.stringify(body) });
+    return { status: reply.status, ...await reply.json() };
+  };
+  assert.equal((await request({ ...input, request: { ...input.request, authority_effect: 'reopen' } })).status, 400);
+  assert.equal((await request({ ...input, request: { ...input.request, decision_id: 'other' } })).status, 400);
+  assert.equal((await request(input, randomUUID(), '', 'other')).status, 409);
+  const idempotency = randomUUID();
+  const initial = await request(input, idempotency);
+  assert.equal(initial.status, 201);
+  assert.deepEqual(await request(input, idempotency), initial);
+  assert.equal((await request({ ...input, request: { reason_codes: ['CHANGED'] } }, idempotency)).status, 409);
+  const id = initial.data.id;
+  const sent: any[] = [];
+  const receipts: any[] = [];
+  const original = worker.adapters.konnaxion;
+  const endpoint = process.env.KONNAXION_IK_URL;
+  const token = process.env.KONNAXION_IK_TOKEN;
+  const world = process.env.KONNAXION_IK_WORLD;
+  t.after(() => {
+    worker.adapters.konnaxion = original;
+    restore('KONNAXION_IK_URL', endpoint);
+    restore('KONNAXION_IK_TOKEN', token);
+    restore('KONNAXION_IK_WORLD', world);
+  });
+  process.env.KONNAXION_IK_URL = 'https://example.invalid/interactions';
+  process.env.KONNAXION_IK_TOKEN = 'test';
+  process.env.KONNAXION_IK_WORLD = source.world;
+  const mock = t.mock.method(globalThis, 'fetch', async (_url: any, init?: RequestInit) => {
+    const event = JSON.parse(String(init?.body));
+    sent.push(event);
+    const receipt = {
+      specversion: 'ik/1.1', record_type: 'receipt', id: randomUUID(), time: new Date().toISOString(),
+      status: 'accepted', interaction_id: event.id, correlation_id: event.correlation_id,
+      external_reference: 'orgo:reconsideration:' + event.id, source: event.target, target: event.source,
+      retryable: false, code: null, data: { authority_effect: 'none' },
+    };
+    receipts.push(receipt);
+    return Response.json(receipt, { status: 202 });
+  });
+  worker.adapters.konnaxion = new KonnaxionAdapter();
+  mock.mock.restore();
+  assert.equal(await worker.tick(), true);
+  assert.equal(sent.length, 1);
+  const event = sent[0];
+  assert.equal(event.class, 'event');
+  assert.deepEqual(event.profile, { id: 'operational.reconsideration.recommended', version: '1.0.0' });
+  assert.deepEqual(event.subject, command.subject);
+  assert.deepEqual(event.source, command.target);
+  assert.deepEqual(event.target, { ...source, organization: tenant });
+  assert.equal(event.causation_id, command.id);
+  assert.equal(event.correlation_id, command.correlation_id);
+  assert.equal(event.idempotency_key, tenant + ':' + id);
+  assert.equal(event.id, id);
+  assert.equal(event.authority, undefined);
+  assert.deepEqual(event.data, { ...input.request, authority_effect: 'none' });
+  assert.deepEqual(event.response, { acceptance_receipt: true, final_receipt: false });
+  const operation = await db.integrationOperation.findUniqueOrThrow({ where: { id } });
+  assert.equal(operation.status, 'SUCCEEDED');
+  assert.equal(operation.external_reference, 'orgo:reconsideration:' + id);
+  assert.equal((operation.receipt as { receipt_id: string }).receipt_id, receipts[0].id);
+  for (const invalid of [
+    { status: 'succeeded' }, { interaction_id: randomUUID() }, { correlation_id: randomUUID() },
+    { source: { ...event.target, world: 'foreign' } }, { target: { ...event.source, organization: randomUUID() } },
+    { data: { authority_effect: 'reopen' } },
+  ]) assert.throws(() => checkReconsiderationReceipt(event, { ...receipts[0], ...invalid }),
+    { code: 'RECONSIDERATION_RECEIPT_MISMATCH', retryable: false });
+  assert.equal((await request({ status: 'succeeded' }, randomUUID(), '/' + id + '/receipt')).status, 409);
+  assert.deepEqual(await db.case.findUniqueOrThrow({ where: { id: signal.case_id } }), before);
+});
 
 test('Kristal artifact.ready/2.0.0 becomes one local Signal without transferring execution authority', async () => {
   const key = `kristal:build-42:${tenant}`;

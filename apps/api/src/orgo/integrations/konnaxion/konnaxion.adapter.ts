@@ -2,9 +2,14 @@ import { InteractionKernelHttpBridge } from '../interaction-kernel/http-bridge';
 import { konnaxionImpactEnvelope } from '../interaction-kernel/outbound';
 import { DeliveryError, type IntegrationRequest } from '../port';
 import { KSM_OPERATION, ksmRoutes, validateKsmRequest } from './ksm-routes';
+import { checkReconsiderationReceipt, RECONSIDERATION_OPERATION, reconsiderationEnvelope } from './reconsideration';
 
 export class KonnaxionAdapter extends InteractionKernelHttpBridge {
   private readonly scoped = new Map<string,InteractionKernelHttpBridge>();
+  private readonly reconsideration = new InteractionKernelHttpBridge(
+    process.env.KONNAXION_IK_URL, process.env.KONNAXION_IK_TOKEN,
+    reconsiderationEnvelope, fetch, false, checkReconsiderationReceipt,
+  );
   constructor() {
     super(process.env.KONNAXION_IK_URL,process.env.KONNAXION_IK_TOKEN,konnaxionImpactEnvelope);
   }
@@ -15,6 +20,7 @@ export class KonnaxionAdapter extends InteractionKernelHttpBridge {
       if(input?.demo_id==='koali-scenario-mosaic') throw new DeliveryError('KSM_OPERATION_REQUIRED',false);
       const routes=ksmRoutesSafe();
       if(routes.some(r=>r.organization_id===request.organization_id)) throw new DeliveryError('KSM_OPERATION_REQUIRED',false);
+      if (request.operation === RECONSIDERATION_OPERATION) return this.reconsideration.execute(request);
       return super.execute(request);
     }
     const r=ksmRoutes().find(x=>x.organization_id===request.organization_id);

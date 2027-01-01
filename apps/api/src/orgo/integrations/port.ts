@@ -9,6 +9,7 @@ export interface IntegrationRequest {
 }
 export interface IntegrationReceipt {
   status: 'succeeded' | 'accepted';
+  receipt_id?: string;
   external_reference?: string;
   data: Record<string, unknown>;
 }
